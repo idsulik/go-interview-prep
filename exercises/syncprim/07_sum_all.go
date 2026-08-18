@@ -10,11 +10,6 @@ import "sync"
 // you it timed out rather than hanging your terminal.
 //
 // Find the bug and fix it. Keep both functions and keep one goroutine per item.
-//
-// Interview note: sync.WaitGroup must never be copied. `go vet` catches this one
-// (`make vet-exercises` will show you), which is a good answer to "how do you
-// prevent this class of bug?" Note that plain `go test` does not run the copylocks
-// check, so the compiler and the test run both stay silent.
 func SumAll(items []int, f func(int) int) int {
 	var wg sync.WaitGroup
 	results := make([]int, len(items))

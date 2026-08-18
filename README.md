@@ -27,8 +27,8 @@ repository.
 | `predict` | Write down what a snippet prints | The test runs it and compares |
 | `theory` | Answer a question, then unfold the answer | `docs/theory/<topic>.md` |
 
-Every task opens with a header that tells you the level, the type, the exact
-requirements, and what an interviewer is actually probing for:
+Every task opens with a header that tells you the level, the type, and the exact
+requirements:
 
 ```go
 // --- Task 03: DedupInPlace ---------------------------------------------------
@@ -40,9 +40,6 @@ requirements, and what an interviewer is actually probing for:
 // Requirements:
 //   - O(n) time, O(1) extra space
 //   - zero allocations: reuse the existing backing array
-//
-// Interview note: this checks whether you understand that a slice header is a
-// value you can shrink while the backing array stays where it is.
 func DedupInPlace(s []int) []int {
 	// TODO: implement DedupInPlace
 	return nil
@@ -163,8 +160,9 @@ test is correct. CI runs it on every push, so the exercises cannot rot.
 ## Solutions
 
 `solutions/<topic>/` mirrors `exercises/<topic>/` file for file. Each solution
-carries comments explaining the reasoning, and for `fix` tasks it states what the
-bug was and why it was wrong.
+carries comments explaining the reasoning, an interview note on what the
+question is actually probing, and for `fix` tasks it states what the bug was and
+why it was wrong.
 
 Reading one is not cheating - reading one *first* is. Get the test to fail in a
 way you understand before you go looking.

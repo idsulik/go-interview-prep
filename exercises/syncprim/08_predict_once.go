@@ -12,11 +12,6 @@ import (
 // write those lines into Answer08 - one string per printed line, in order.
 //
 // Do not change snippet08.
-//
-// Interview note: three things are being tested here - that Once is per Once
-// value and not per function, that a Once which has already fired ignores every
-// later Do including one with a different function, and what happens to the
-// "has it run" state when the function panics.
 var Answer08 = []string{
 	// TODO: write your prediction here, one line per printed line.
 }

@@ -13,10 +13,6 @@ package syncprim
 //   - readers must not block each other: many concurrent Get calls have to be
 //     able to hold the read lock at the same time
 //   - no data race: run `make test-race TOPIC=syncprim`
-//
-// Interview note: the follow-up is always "when is RWMutex actually faster than
-// Mutex?" Know that RLock has more bookkeeping than Lock, so it only pays off
-// when reads dominate and the critical section is not tiny.
 type Cache struct {
 	// TODO: add the fields you need
 }

@@ -11,10 +11,6 @@ package slices
 //   - appending to a chunk must never overwrite the next chunk, so every
 //     returned chunk must have cap equal to its len
 //   - size <= 0 returns nil; an empty s returns nil
-//
-// Interview note: the cap requirement is the whole point. A three-index slice
-// expression s[low:high:max] is how you hand out a subslice that cannot grow
-// into its neighbour's memory.
 func Chunk(s []int, size int) [][]int {
 	// TODO: implement Chunk
 	return nil

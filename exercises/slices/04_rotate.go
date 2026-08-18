@@ -12,10 +12,6 @@ package slices
 //   - k may be larger than len(s), and may be negative (a negative k rotates
 //     right)
 //   - an empty or single-element slice is left alone
-//
-// Interview note: the trick is the triple reversal. Reverse the whole slice,
-// then reverse each of the two parts. Interviewers ask this to see whether you
-// reach for an O(n) scratch buffer or for the in-place identity.
 func Rotate(s []int, k int) {
 	// TODO: implement Rotate
 }

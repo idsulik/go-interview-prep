@@ -8,10 +8,6 @@ package maps
 // score of 0 - and that case is broken.
 //
 // Find the bug and fix it. Keep the signature.
-//
-// Interview note: "how do you tell a missing key from a key holding the zero
-// value?" is asked in almost every Go interview, and this is the shape the bug
-// takes in real code.
 func Score(scores map[string]int, name string) (int, bool) {
 	v := scores[name]
 	if v == 0 {

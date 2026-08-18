@@ -12,10 +12,6 @@ package slices
 // half. Fix it so that an append to the first result cannot corrupt the second.
 //
 // Keep the signature, and keep both results as views into s (no copying).
-//
-// Interview note: this is why library functions that hand out a subslice of
-// internal storage use a three-index slice expression. Look up what the third
-// index does.
 func SplitHalf(s []int) (first, second []int) {
 	n := len(s) / 2
 	return s[:n], s[n:]

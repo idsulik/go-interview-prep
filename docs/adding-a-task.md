@@ -12,7 +12,7 @@ exercises/<topic>/README.md                 task table plus hints
 exercises/<topic>/NN_snake_case.go          the task
 exercises/<topic>/NN_snake_case_test.go     its tests
 exercises/<topic>/helpers_test.go           helpers shared inside the topic
-solutions/<topic>/NN_snake_case.go          the reference solution
+solutions/<topic>/NN_snake_case.go          the reference solution, with the interview note
 docs/theory/<topic>.md                      the theory Q&A
 ```
 
@@ -38,14 +38,15 @@ line immediately after the header rule.
 // Requirements:
 //   - the constraints the tests actually check
 //   - edge cases, spelled out: nil, empty, zero, negative
-//
-// Interview note: what the interviewer is really probing, or the follow-up
-// question this task sets up.
 func DedupInPlace(s []int) []int {
 	// TODO: implement DedupInPlace
 	return nil
 }
 ```
+
+Do not put an interview note in the exercise file - it is a hint. Put it in the
+matching `solutions/<topic>/NN_snake_case.go` header instead: what the
+interviewer is really probing, or the follow-up this task sets up.
 
 `Level` is `easy`, `medium` or `hard`. `Type` is `implement`, `fix` or `predict`.
 Aim for roughly 5 `implement`, 2 `fix` and 2 `predict` per topic, spread about

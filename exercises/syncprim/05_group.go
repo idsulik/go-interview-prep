@@ -15,11 +15,6 @@ package syncprim
 //   - different keys must not block each other: a slow compute for key "a" may
 //     not delay a caller asking for key "b"
 //   - no data race: run `make test-race TOPIC=syncprim`
-//
-// Interview note: the trap is holding the map's lock while compute runs. That
-// makes the code correct and serial - and the interviewer will ask why key "b"
-// waited for key "a". The fix is to hold the lock only long enough to find or
-// create a per-key entry, then do the slow work outside it.
 type Group struct {
 	// TODO: add the fields you need
 }

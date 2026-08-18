@@ -9,12 +9,6 @@ import "fmt"
 // lines into Answer09, in order.
 //
 // Do not change snippet09.
-//
-// Interview note: this one hides three separate facts - how cap is derived from
-// a slice expression, when append writes through to the original array, and
-// what a full slice expression changes. The snippet deliberately never prints
-// cap after a reallocation, because Go's growth factor is an implementation
-// detail you should not have to memorise.
 var Answer09 = []string{
 	// TODO: write your prediction here, one line per printed line.
 }

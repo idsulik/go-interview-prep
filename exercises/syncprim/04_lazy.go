@@ -14,10 +14,6 @@ package syncprim
 //   - Done reports whether the value has been computed yet, without triggering
 //     the computation
 //   - no data race: run `make test-race TOPIC=syncprim`
-//
-// Interview note: sync.Once is the answer, and the reason it beats a
-// "if !done { compute() }" check is that Once also gives you the happens-before
-// guarantee, so every caller is guaranteed to see the fully written value.
 type Lazy struct {
 	// TODO: add the fields you need
 }

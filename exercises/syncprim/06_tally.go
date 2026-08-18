@@ -10,11 +10,6 @@ package syncprim
 //	make test-race TOPIC=syncprim
 //
 // Fix it. Keep the type name and the method set, and keep the zero value usable.
-//
-// Interview note: n++ is three machine operations - load, add, store - and two
-// goroutines can interleave them so that one increment vanishes. This is the
-// canonical Go data race, and "how would you find this in a codebase?" has one
-// right answer: the race detector, in CI.
 type Tally struct {
 	n int
 }

@@ -9,10 +9,6 @@ package slices
 // Requirements:
 //   - modify s in place: reuse its backing array, do not allocate a new slice
 //   - if i is out of range, return s unchanged
-//
-// Interview note: the classic follow-up is "what happens to the element that
-// used to sit at the end?" Removing shortens the slice but leaves the backing
-// array untouched, which matters when the elements are pointers.
 func RemoveAt(s []int, i int) []int {
 	// TODO: implement RemoveAt
 	return nil

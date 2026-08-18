@@ -11,9 +11,6 @@ import "fmt"
 // the correct answer is not written down anywhere for you to peek at.
 //
 // Do not change snippet08.
-//
-// Interview note: two appends to the same slice, each with spare capacity, is a
-// favourite whiteboard question. Think about where each append writes.
 var Answer08 = []string{
 	// TODO: write your prediction here, one line per printed line, in the exact
 	// format the snippet prints, e.g. "name [1 2 3] len 3 cap 8".

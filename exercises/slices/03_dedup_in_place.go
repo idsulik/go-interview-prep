@@ -10,10 +10,6 @@ package slices
 //   - O(n) time, O(1) extra space
 //   - zero allocations: reuse the existing backing array
 //   - a nil or single-element slice is returned unchanged
-//
-// Interview note: this checks whether you understand that a slice header is a
-// value you can shrink while the backing array stays where it is. The
-// two-pointer write/read walk is the expected solution.
 func DedupInPlace(s []int) []int {
 	// TODO: implement DedupInPlace
 	return nil

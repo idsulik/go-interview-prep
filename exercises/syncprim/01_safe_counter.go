@@ -14,10 +14,6 @@ package syncprim
 //   - no data race: run `make test-race TOPIC=syncprim`
 //   - do not copy the struct anywhere; the methods take a pointer receiver for a
 //     reason
-//
-// Interview note: a mutex embedded as the first field and a pointer receiver is
-// the standard Go shape. Be ready to explain why Value needs the lock too - not
-// just the writers.
 type SafeCounter struct {
 	// TODO: add the fields you need
 }

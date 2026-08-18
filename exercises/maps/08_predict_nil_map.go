@@ -10,10 +10,6 @@ import "fmt"
 // test runs the snippet and compares; it will not show you the actual output.
 //
 // Do not change snippet08.
-//
-// Interview note: four of the five things you can do to a nil map are perfectly
-// legal. Know which one is not, and know the exact wording of the panic - the
-// message is part of the answer here.
 var Answer08 = []string{
 	// TODO: write your prediction here, one line per printed line.
 }

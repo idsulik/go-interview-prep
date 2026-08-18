@@ -15,11 +15,6 @@ package syncprim
 //     goroutines call it at the same time with different values.
 //   - no mutex; use sync/atomic
 //   - no data race: run `make test-race TOPIC=syncprim`
-//
-// Interview note: SetIfGreater is the interesting one. A load followed by a store
-// is not atomic - another goroutine can slip in between. The pattern you want is
-// a compare-and-swap retry loop, and being able to write one from memory is the
-// point of the exercise.
 type AtomicGauge struct {
 	// TODO: add the fields you need
 }

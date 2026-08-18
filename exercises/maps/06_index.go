@@ -9,10 +9,6 @@ package maps
 //
 // Find the bug and fix it. Keep the signature. Index(nil) must return an empty,
 // non-nil map.
-//
-// Interview note: this is the difference between a declared map and an
-// initialised one. Reading from the broken version works fine, which is exactly
-// what makes the bug survive code review.
 func Index(words []string) map[string]int {
 	var out map[string]int
 

@@ -13,10 +13,6 @@ package concurrency
 //   - do not leak goroutines: once every input is closed and the output is
 //     drained, no goroutine from FanIn may still be running
 //   - a nil channel among the inputs is not something you have to handle
-//
-// Interview note: this is the fan-in half of the pipeline pattern. The standard
-// shape is one goroutine per input plus a sync.WaitGroup, and a single closer
-// goroutine that waits and then closes the output.
 func FanIn(chans ...<-chan int) <-chan int {
 	// TODO: implement FanIn
 	return nil

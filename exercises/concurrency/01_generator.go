@@ -12,10 +12,6 @@ package concurrency
 //   - Generator must not block: it returns immediately and produces values in a
 //     goroutine
 //   - close the channel exactly once, from the sending side
-//
-// Interview note: "who closes a channel?" has one answer - the sender, never the
-// receiver. Closing tells the receiver there is no more data, which is
-// information only the sender has.
 func Generator(n int) <-chan int {
 	// TODO: implement Generator
 	return nil

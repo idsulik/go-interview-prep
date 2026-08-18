@@ -9,10 +9,6 @@ package maps
 // Requirements:
 //   - never return nil; an empty input returns an empty, non-nil map
 //   - an empty string belongs to group 0
-//
-// Interview note: len(s) on a string returns bytes. Reaching for
-// utf8.RuneCountInString, or for a range loop over the string, is the signal the
-// interviewer is waiting for.
 func GroupByLength(words []string) map[int][]string {
 	// TODO: implement GroupByLength
 	return nil

@@ -14,10 +14,6 @@ package concurrency
 // Fix it so that no goroutine stays blocked once all of them have run. Keep the
 // signature, keep one goroutine per name, and keep returning as soon as the first
 // result arrives.
-//
-// Interview note: "how would you detect this in production?" - runtime.NumGoroutine,
-// a /debug/pprof/goroutine dump, or the goroutine count on a dashboard that only
-// ever climbs.
 func RaceWinner(names []string) string {
 	if len(names) == 0 {
 		return ""

@@ -9,12 +9,6 @@ import "fmt"
 // lines into Answer09, in order.
 //
 // Do not change snippet09.
-//
-// Interview note: this snippet covers most of the channel questions an
-// interviewer can ask in one go - what a receive from a closed channel returns,
-// what happens to buffered values after close, which channel operations panic and
-// with what message, and how a nil channel behaves in select. The exact panic
-// wording is part of the answer.
 var Answer09 = []string{
 	// TODO: write your prediction here, one line per printed line.
 }

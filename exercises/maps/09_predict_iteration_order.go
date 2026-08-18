@@ -16,11 +16,6 @@ import (
 // Write the lines into Answer09, in any order.
 //
 // Do not change snippet09.
-//
-// Interview note: map iteration order in Go is randomised deliberately, per
-// range statement, so nobody can depend on it. The follow-up is "so how do you
-// produce deterministic output from a map?" - the last two lines of the snippet
-// are the answer.
 var Answer09 = []string{
 	// TODO: write your prediction here, one line per printed line, in any order.
 }

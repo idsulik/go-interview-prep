@@ -13,11 +13,6 @@ import "fmt"
 // predictable interleaving at all.
 //
 // Do not change snippet08.
-//
-// Interview note: an unbuffered send completes only when a receiver takes the
-// value - but that alone does not order the two goroutines' next statements. The
-// ack channel is what makes this snippet predictable, and being able to explain
-// why is the point of the exercise.
 var Answer08 = []string{
 	// TODO: write your prediction here, one line per printed line.
 }

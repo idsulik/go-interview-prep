@@ -13,10 +13,6 @@ import (
 // lines into Answer09, in order.
 //
 // Do not change snippet09.
-//
-// Interview note: this covers what each atomic operation returns - the new value,
-// the old value, or a bool - which is exactly the detail people get wrong under
-// pressure, plus the order deferred unlocks run in.
 var Answer09 = []string{
 	// TODO: write your prediction here, one line per printed line.
 }

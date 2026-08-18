@@ -12,11 +12,6 @@ package concurrency
 //   - no goroutine may stay blocked after every function has returned: give the
 //     channel enough room for all of them
 //   - an empty or nil slice returns the empty string
-//
-// Interview note: this is where interviewers look for the leak. An unbuffered
-// result channel means every loser blocks on its send forever, because nobody
-// will ever receive again. The follow-up is "how would you actually cancel the
-// losers?" - and the answer is context, which is a later topic.
 func FirstResult(fns []func() string) string {
 	// TODO: implement FirstResult
 	return ""
