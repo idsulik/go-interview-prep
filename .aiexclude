@@ -1,0 +1,5 @@
+# Keep AI out of the exercises - see .cursorignore for the reasoning.
+#
+# Gemini Code Assist excludes files matched here from context and completion.
+exercises/
+solutions/

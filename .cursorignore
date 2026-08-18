@@ -1,0 +1,11 @@
+# Keep AI out of the exercises.
+#
+# The point of this repository is that you write the code yourself. An assistant
+# that can see these files will finish the task for you before you have finished
+# reading it.
+#
+# Cursor excludes anything listed here from indexing and from its AI features,
+# including Tab completion. Remove a line if you deliberately want help with that
+# topic.
+exercises/
+solutions/

@@ -1,0 +1,7 @@
+# Test and build output
+*.test
+*.out
+coverage.*
+
+# Local design notes from tooling; not part of the published repository
+docs/superpowers/

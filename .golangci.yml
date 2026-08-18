@@ -1,0 +1,16 @@
+# Optional. golangci-lint is not a dependency of this module and nothing here
+# installs it; `make lint` simply tells you where to get it if you want it.
+#
+# This file uses the golangci-lint v2 configuration format.
+version: "2"
+
+linters:
+  default: standard
+  disable:
+    # Exercises and their tests deliberately discard results in places, for
+    # example when the point of a line is the side effect of append.
+    - errcheck
+
+formatters:
+  enable:
+    - gofmt

@@ -1,0 +1,27 @@
+{
+  // Workspace settings for this repository only. They do not touch your global
+  // configuration, and they apply as soon as you open this folder.
+  //
+  // The point of these exercises is that you write the code yourself, so inline
+  // AI completion is turned off here. Delete this file, or flip a value to true,
+  // if you would rather keep it.
+
+  // GitHub Copilot: no ghost text anywhere in this repository.
+  "github.copilot.enable": {
+    "*": false,
+    "go": false,
+    "markdown": false,
+    "plaintext": false
+  },
+  "github.copilot.nextEditSuggestions.enabled": false,
+
+  // Editor-level inline suggestions, whichever provider supplies them.
+  "editor.inlineSuggest.enabled": false,
+
+  // Go tooling that is useful here and unrelated to AI.
+  "go.testTimeout": "600s",
+  "go.testFlags": ["-v"],
+  "gopls": {
+    "ui.semanticTokens": true
+  }
+}

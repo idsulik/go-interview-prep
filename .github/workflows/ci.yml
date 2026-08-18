@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+
+      - name: Formatting
+        run: make fmt-check
+
+      - name: Vet
+        run: make vet
+
+      # Every stub must compile, so a fresh clone is usable straight away.
+      - name: Build
+        run: make build
+
+      # The one check that keeps the repository honest: it runs the exercise
+      # tests against the reference solutions, with the race detector. A green
+      # run proves every task is solvable and every test is correct.
+      - name: Verify solutions
+        run: make verify

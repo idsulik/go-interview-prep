@@ -1,0 +1,152 @@
+# Theory: goroutines and channels
+
+Try to answer before you unfold, then go do the tasks in
+[exercises/concurrency](../../exercises/concurrency).
+
+### What does an unbuffered channel guarantee?
+
+<details>
+<summary>Answer</summary>
+
+A send completes only when a receiver has taken the value: the two goroutines
+rendezvous, and there is a happens-before edge between them.
+
+What it does *not* guarantee is what either goroutine does next. Both become
+runnable, and the scheduler decides the order. That is why "unbuffered means the
+output is deterministic" is wrong, and why task 08 needs an explicit
+acknowledgement channel to be predictable.
+</details>
+
+### When should a channel be buffered?
+
+<details>
+<summary>Answer</summary>
+
+When you know how many sends must be able to complete without a receiver. Two
+honest reasons: a fixed number of results where only some will be read (the
+"first response wins" pattern - the buffer is what stops the losers leaking), and
+smoothing a known burst.
+
+A buffer chosen by feel to "make it faster" usually hides a design problem, and it
+converts a deadlock into a silent backlog.
+</details>
+
+### Who closes a channel, and what does closing mean?
+
+<details>
+<summary>Answer</summary>
+
+The sender, always - closing means "no more values are coming", which only the
+sender knows. Never the receiver, and never one of several senders.
+
+After close: receives drain the buffer and then return the zero value with
+`ok == false`, a `range` loop ends, a send panics with `send on closed channel`,
+and a second close panics with `close of closed channel`.
+
+With multiple senders, use a separate `done` channel or a `sync.WaitGroup` plus one
+closer goroutine.
+</details>
+
+### What happens on a nil channel?
+
+<details>
+<summary>Answer</summary>
+
+Sends and receives block forever, and closing one panics. In a `select`, a nil
+channel case is simply never ready - which is genuinely useful: setting a channel
+variable to nil disables its case, the standard way to stop selecting on an input
+that is finished.
+</details>
+
+### How does `select` choose among ready cases?
+
+<details>
+<summary>Answer</summary>
+
+Uniformly at random among all ready cases, so no case can starve another. If none
+are ready and there is a `default`, that runs; without a `default`, `select`
+blocks. An empty `select{}` blocks forever.
+
+Random choice means you cannot express priority directly; you fake it with a
+nested non-blocking `select` on the high-priority channel first.
+</details>
+
+### What is a goroutine leak, and how do you find one?
+
+<details>
+<summary>Answer</summary>
+
+A goroutine blocked forever on a channel operation nobody will ever complete. It
+is never collected - the garbage collector cannot know it will not wake - so its
+stack and everything it references stay alive.
+
+Find it with `runtime.NumGoroutine()` in tests, `/debug/pprof/goroutine?debug=1`
+in production, or a goroutine-count dashboard that only ever climbs. Prevent it by
+answering, for every goroutine you start, "what makes this one return?"
+</details>
+
+### When does the runtime detect a deadlock?
+
+<details>
+<summary>Answer</summary>
+
+Only when *every* goroutine is asleep: then it throws
+`fatal error: all goroutines are asleep - deadlock!`. If one goroutine is still
+running - a background ticker, an HTTP server - the deadlock is invisible and your
+program just stops making progress.
+
+That is why the tests in this topic have their own timeouts.
+</details>
+
+### `sync.WaitGroup`: what are the rules?
+
+<details>
+<summary>Answer</summary>
+
+Call `Add` before starting the goroutine, never inside it - otherwise `Wait` may
+see a counter of zero and return before anything has run. Call `Done` exactly once
+per `Add`, ideally with `defer`. Never copy a WaitGroup: pass `*sync.WaitGroup`, and
+let `go vet` check that for you.
+
+Since Go 1.25 there is also `wg.Go(f)`, which does the `Add`/`Done` pairing for you.
+</details>
+
+### Since Go 1.22, what changed about loop variables?
+
+<details>
+<summary>Answer</summary>
+
+Each iteration gets a fresh copy of the loop variable, so `for _, v := range s { go
+func(){ use(v) }() }` now captures what you meant. Before 1.22 every goroutine
+shared one variable and typically saw the last element.
+
+Worth knowing both: interview questions and older code are full of the explicit
+`go func(v T){...}(v)` workaround, and a module declaring an older `go` version in
+`go.mod` keeps the old behaviour.
+</details>
+
+### How do you stop a goroutine?
+
+<details>
+<summary>Answer</summary>
+
+You do not - you ask it to stop, and it has to cooperate. Close a `done` channel or
+cancel a `context.Context`, and have the goroutine select on it. There is no kill,
+no priority, no identity you can hold.
+
+Which means every blocking operation inside a long-lived goroutine needs a
+cancellation path, or you have built a leak.
+</details>
+
+### Unbuffered channel or mutex - how do you choose?
+
+<details>
+<summary>Answer</summary>
+
+Channels for transferring ownership of data or coordinating stages of work; mutexes
+for protecting state that several goroutines read and write in place.
+
+"Share memory by communicating" is the slogan, but a counter behind a mutex is
+clearer and faster than a counter behind a channel. Interviewers like hearing that
+you would not use a channel for that.
+</details>
