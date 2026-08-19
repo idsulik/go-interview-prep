@@ -1,0 +1,9 @@
+.git
+.github
+.goprep-data
+.cursor
+docs/superpowers
+*.test
+*.out
+coverage.*
+cmd/server/static/vendor/monaco
