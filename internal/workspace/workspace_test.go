@@ -55,6 +55,20 @@ func TestOpenBootstrap(t *testing.T) {
 	if !strings.Contains(string(updated), "return s") {
 		t.Fatal("write did not persist")
 	}
+
+	if err := ws.ResetFile("slices", "01_sample.go"); err != nil {
+		t.Fatal(err)
+	}
+	reset, err := ws.ReadFile("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(reset), "return nil") {
+		t.Fatal("reset did not restore original stub")
+	}
+	if strings.Contains(string(reset), "return s") {
+		t.Fatal("reset left edited content in place")
+	}
 }
 
 func writeMinimalRepo(root string) error {

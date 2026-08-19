@@ -29,6 +29,7 @@ import {
   initSidebar,
   initFilters,
   initSplitHandle,
+  initEditorFullscreen,
   confirmUnsaved,
   showWelcome,
   showTaskDetail,
@@ -115,21 +116,37 @@ async function openTask(topic, number, { pushRoute = true, replaceRoute = false 
   setStatus(els, "Ready");
 }
 
-async function saveTask() {
+async function persistTask({ quiet = false } = {}) {
   if (!state.current || !state.editor) return;
-  setStatus(els, "Saving…", "busy");
-  await withSectionLoading("task", "Saving…", async () => {
-    await api(`/api/tasks/${state.current.topic}/${state.current.number}`, {
+  const put = () =>
+    api(`/api/tasks/${state.current.topic}/${state.current.number}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content: state.editor.getValue() }),
     });
-  });
+
+  if (quiet) {
+    await put();
+  } else {
+    setStatus(els, "Saving…", "busy");
+    await withSectionLoading("task", "Saving…", put);
+  }
   markTaskSaved(els);
-  setStatus(els, "Saved", "ok");
-  resetOutput();
-  state.output.message = { kind: "ok", text: "Saved." };
-  renderOutput(els);
+  if (!quiet) {
+    setStatus(els, "Saved", "ok");
+    resetOutput();
+    state.output.message = { kind: "ok", text: "Saved." };
+    renderOutput(els);
+  }
+}
+
+async function saveTask() {
+  await persistTask();
+}
+
+async function saveIfDirty() {
+  if (!isDirty()) return;
+  await persistTask({ quiet: true });
 }
 
 async function runStream(path, body, label) {
@@ -178,6 +195,7 @@ async function refreshProgress() {
 
 async function runTask() {
   if (!state.current) return;
+  await saveIfDirty();
   await runStream(
     `/api/tasks/${state.current.topic}/${state.current.number}/test`,
     {},
@@ -191,6 +209,7 @@ async function runTask() {
 
 async function runTopic(race = false) {
   if (!state.current) return;
+  await saveIfDirty();
   const suffix = race ? "test-race" : "test";
   await runStream(
     `/api/topics/${state.current.topic}/${suffix}`,
@@ -200,6 +219,30 @@ async function runTopic(race = false) {
   await loadProgress();
   await loadTasks();
   setStatus(els, "Tests finished", state.output.counts.fail ? "error" : "ok");
+}
+
+async function resetTask() {
+  if (!state.current) return;
+  const ok = window.confirm("Reset this task to the original stub? Your solution will be lost.");
+  if (!ok) return;
+
+  setStatus(els, "Resetting…", "busy");
+  await withSectionLoading("task", "Resetting…", async () => {
+    const res = await api(`/api/tasks/${state.current.topic}/${state.current.number}/reset`, {
+      method: "POST",
+    });
+    if (state.editor && typeof res.content === "string") {
+      state.editor.setValue(res.content);
+    }
+    markTaskSaved(els);
+  });
+  await loadProgress();
+  await loadTasks();
+  await refreshTaskStatus();
+  resetOutput();
+  state.output.message = { kind: "ok", text: "Task reset to the original stub." };
+  renderOutput(els);
+  setStatus(els, "Reset", "ok");
 }
 
 function navigateAdjacent(direction) {
@@ -232,6 +275,7 @@ function initEvents() {
   els.btnRunTask.addEventListener("click", () => runTask().catch(showError));
   els.btnRunTopic.addEventListener("click", () => runTopic(false).catch(showError));
   els.btnRunRace.addEventListener("click", () => runTopic(true).catch(showError));
+  els.btnReset.addEventListener("click", () => resetTask().catch(showError));
   els.btnReveal.addEventListener("click", () => {
     state.revealNext = true;
     runTask().catch(showError);
@@ -284,6 +328,7 @@ async function boot() {
   initSidebar(els);
   initFilters(els, () => loadTasks().catch(showError));
   initSplitHandle(els);
+  initEditorFullscreen(els);
   initKeyboard();
   initEvents();
 

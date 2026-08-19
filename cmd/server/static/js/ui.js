@@ -1,6 +1,7 @@
 import { state, formatStatus, resetOutput, markSaved, isDirty } from "./state.js";
 import { renderMarkdown } from "./markdown.js";
 import { getFilteredTasks, getAdjacentTask } from "./routing.js";
+import { syncOutputVisibility } from "./output.js";
 
 const sectionLoading = {};
 
@@ -32,6 +33,7 @@ export function getElements() {
     btnRunTask: document.getElementById("btn-run-task"),
     btnRunTopic: document.getElementById("btn-run-topic"),
     btnRunRace: document.getElementById("btn-run-race"),
+    btnReset: document.getElementById("btn-reset"),
     btnReveal: document.getElementById("btn-reveal"),
     btnRefreshProgress: document.getElementById("btn-refresh-progress"),
     btnOutputFriendly: document.getElementById("btn-output-friendly"),
@@ -47,7 +49,11 @@ export function getElements() {
     sidebar: document.getElementById("sidebar"),
     splitHandle: document.getElementById("split-handle"),
     editorPanel: document.getElementById("editor-panel"),
+    editorWorkspace: document.getElementById("editor-workspace"),
     outputPanel: document.getElementById("output-panel"),
+    btnEditorFs: document.getElementById("btn-editor-fs"),
+    iconFsEnter: document.getElementById("icon-fs-enter"),
+    iconFsExit: document.getElementById("icon-fs-exit"),
   };
 }
 
@@ -73,6 +79,13 @@ export function setSectionLoading(section, loading, label = "Loading…") {
   if (labelEl && loading) {
     labelEl.textContent = label;
   }
+  if (section === "output") {
+    syncOutputVisibility({
+      outputPanel: document.getElementById("output-panel"),
+      splitHandle: document.getElementById("split-handle"),
+      editorPanel: document.getElementById("editor-panel"),
+    }, loading);
+  }
 }
 
 export async function withSectionLoading(section, label, fn) {
@@ -96,6 +109,7 @@ export function setRunning(els, running) {
   els.btnRunTask.disabled = disabled;
   els.btnRunTopic.disabled = disabled;
   els.btnRunRace.disabled = disabled;
+  els.btnReset.disabled = disabled;
   els.btnReveal.disabled = disabled;
   els.btnRefreshProgress.disabled = disabled;
   els.btnPrevTask.disabled = disabled;
@@ -339,6 +353,28 @@ export function initSplitHandle(els) {
     document.body.style.userSelect = "";
     if (state.editor) {
       state.editor.layout();
+    }
+  });
+}
+
+export function setEditorFullscreen(els, on) {
+  document.body.classList.toggle("editor-fullscreen", on);
+  els.iconFsEnter.classList.toggle("hidden", on);
+  els.iconFsExit.classList.toggle("hidden", !on);
+  els.btnEditorFs.title = on ? "Exit fullscreen (Esc)" : "Fullscreen editor (Esc)";
+  els.btnEditorFs.setAttribute("aria-label", els.btnEditorFs.title);
+  requestAnimationFrame(() => {
+    if (state.editor) state.editor.layout();
+  });
+}
+
+export function initEditorFullscreen(els) {
+  els.btnEditorFs.addEventListener("click", () => {
+    setEditorFullscreen(els, !document.body.classList.contains("editor-fullscreen"));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("editor-fullscreen")) {
+      setEditorFullscreen(els, false);
     }
   });
 }

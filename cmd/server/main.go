@@ -207,6 +207,8 @@ func (s *server) handleTask(w http.ResponseWriter, r *http.Request) {
 		s.putTask(w, r, topic, number)
 	case len(parts) == 3 && parts[2] == "test" && r.Method == http.MethodPost:
 		s.runTaskTest(w, r, topic, number)
+	case len(parts) == 3 && parts[2] == "reset" && r.Method == http.MethodPost:
+		s.resetTask(w, topic, number)
 	default:
 		methodNotAllowed(w)
 	}
@@ -293,6 +295,40 @@ func (s *server) putTask(w http.ResponseWriter, r *http.Request, topic string, n
 	}
 
 	writeJSON(w, map[string]string{"status": "saved"})
+}
+
+func (s *server) resetTask(w http.ResponseWriter, topic string, number int) {
+	tasks, err := progress.CollectTasks(s.ws.Root, topic)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	task := progress.TaskByNumber(tasks, topic, number)
+	if task == nil {
+		writeError(w, http.StatusNotFound, fmt.Errorf("task not found"))
+		return
+	}
+
+	filename := filepath.Base(task.File)
+	if err := s.ws.ResetFile(topic, filename); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	s.cache.markUnsolved(topic, number)
+	if err := s.cache.save(); err != nil {
+		log.Printf("cache save: %v", err)
+	}
+
+	content, err := s.ws.ReadFile(topic, filename)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	writeJSON(w, map[string]any{
+		"status":  "reset",
+		"content": string(content),
+	})
 }
 
 func (s *server) runTaskTest(w http.ResponseWriter, r *http.Request, topic string, number int) {

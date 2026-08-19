@@ -117,6 +117,20 @@ func (w *Workspace) WriteFile(topic, filename string, content []byte) error {
 	return os.WriteFile(path, formatted, 0o644)
 }
 
+// ResetFile restores exercises/<topic>/<filename> from the repository stub.
+func (w *Workspace) ResetFile(topic, filename string) error {
+	dest, err := w.taskFilePath(topic, filename)
+	if err != nil {
+		return err
+	}
+	src := filepath.Join(w.RepoRoot, exercisesDir, topic, filename)
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return fmt.Errorf("read original: %w", err)
+	}
+	return os.WriteFile(dest, data, 0o644)
+}
+
 func (w *Workspace) taskFilePath(topic, filename string) (string, error) {
 	if topic == "" || filename == "" {
 		return "", fmt.Errorf("topic and filename are required")

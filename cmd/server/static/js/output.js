@@ -168,6 +168,7 @@ export function renderOutput(els) {
     els.testOutputFriendly.classList.remove("hidden");
     renderFriendlyOutput(els);
   }
+  syncOutputVisibility(els);
 }
 
 export function setOutputMode(mode, els) {
@@ -178,10 +179,39 @@ export function setOutputMode(mode, els) {
 }
 
 export function appendOutputLive(els) {
+  syncOutputVisibility(els, true);
   if (state.outputMode === "friendly") {
     renderFriendlyOutput(els);
   } else {
     els.testOutputRaw.textContent = state.output.raw;
     els.testOutputRaw.scrollTop = els.testOutputRaw.scrollHeight;
+  }
+}
+
+function hasOutputContent() {
+  const out = state.output;
+  if (!out) return false;
+  if (out.message) return true;
+  if (out.raw && out.raw.trim()) return true;
+  if (out.tests && out.tests.size > 0) return true;
+  if (out.packageOutput && out.packageOutput.trim()) return true;
+  return false;
+}
+
+export function syncOutputVisibility(els, forceShow = false) {
+  if (!els.outputPanel) return;
+  const outputBody = document.querySelector('[data-section="output"]');
+  const running = outputBody?.classList.contains("is-loading");
+  const show = forceShow || running || hasOutputContent();
+  els.outputPanel.classList.toggle("hidden", !show);
+  if (els.splitHandle) {
+    els.splitHandle.classList.toggle("hidden", !show);
+  }
+  if (!show && els.editorPanel) {
+    els.editorPanel.style.height = "";
+    els.editorPanel.style.flex = "1";
+  }
+  if (state.editor) {
+    requestAnimationFrame(() => state.editor.layout());
   }
 }

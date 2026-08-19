@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -107,6 +109,29 @@ func (c *progressCache) replace(results map[string]map[string]bool) {
 	c.results = results
 	if c.results == nil {
 		c.results = make(map[string]map[string]bool)
+	}
+	c.updatedAt = time.Now()
+}
+
+func (c *progressCache) markUnsolved(topic string, number int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.updatedAt.IsZero() {
+		return
+	}
+	prefix := fmt.Sprintf("Test%02d_", number)
+	if c.results[topic] == nil {
+		c.results[topic] = make(map[string]bool)
+	}
+	found := false
+	for name := range c.results[topic] {
+		if strings.HasPrefix(name, prefix) {
+			c.results[topic][name] = false
+			found = true
+		}
+	}
+	if !found {
+		c.results[topic][prefix+"Reset"] = false
 	}
 	c.updatedAt = time.Now()
 }
