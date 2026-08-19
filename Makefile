@@ -7,7 +7,7 @@ else
 PKG := ./exercises/$(TOPIC)/...
 endif
 
-.PHONY: help test test-race bench verify progress build vet vet-exercises lint fmt fmt-check server docker-up docker-down
+.PHONY: help test test-race bench verify progress build vet vet-exercises lint fmt fmt-check server fetch-monaco docker-up docker-down
 
 help:
 	@echo "go-interview-prep"
@@ -18,6 +18,7 @@ help:
 	@echo "  make bench                 run benchmarks"
 	@echo "  make progress              show how many tasks you have solved"
 	@echo "  make server                run the web UI locally"
+	@echo "  make fetch-monaco          download Monaco editor for offline web UI"
 	@echo "  make docker-up             build and run the web UI in Docker"
 	@echo "  make docker-down           stop the Docker web UI"
 	@echo "  make build                 check that every stub still compiles"
@@ -43,6 +44,9 @@ progress:
 
 server:
 	$(GO) run ./cmd/server
+
+fetch-monaco:
+	@./scripts/fetch-monaco.sh
 
 docker-up:
 	docker compose up --build

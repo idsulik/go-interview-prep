@@ -1,0 +1,68 @@
+const STORAGE_KEY = "goprep-theme";
+
+export function initTheme(els) {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+  const theme = saved || (prefersLight ? "light" : "dark");
+  applyTheme(theme, els);
+
+  els.btnTheme.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "dark";
+    applyTheme(current === "dark" ? "light" : "dark", els);
+  });
+}
+
+export function applyTheme(theme, els) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(STORAGE_KEY, theme);
+  els.iconSun.classList.toggle("hidden", theme !== "light");
+  els.iconMoon.classList.toggle("hidden", theme === "light");
+
+  if (stateEditor()) {
+    monaco.editor.setTheme(theme === "light" ? "vs" : "vs-dark");
+  }
+}
+
+function stateEditor() {
+  return typeof monaco !== "undefined" && window.__goprepEditor;
+}
+
+export function syncMonacoTheme() {
+  if (typeof monaco === "undefined" || !window.__goprepEditor) return;
+  const theme = document.documentElement.getAttribute("data-theme") || "dark";
+  monaco.editor.setTheme(theme === "light" ? "vs" : "vs-dark");
+}
+
+export function initMonaco(onReady) {
+  const localPath = "/vendor/monaco/min/vs";
+  const cdnPath = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs";
+
+  function loadFrom(base) {
+    require.config({ paths: { vs: base } });
+    require(["vs/editor/editor.main"], () => {
+      const theme = document.documentElement.getAttribute("data-theme") || "dark";
+      const editor = monaco.editor.create(document.getElementById("editor"), {
+        value: "",
+        language: "go",
+        theme: theme === "light" ? "vs" : "vs-dark",
+        automaticLayout: true,
+        minimap: { enabled: false },
+        fontSize: 14,
+        fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+        scrollBeyondLastLine: false,
+        padding: { top: 8 },
+      });
+      window.__goprepEditor = editor;
+      onReady(editor);
+    });
+  }
+
+  if (typeof require !== "undefined") {
+    loadFrom(localPath);
+  } else {
+    const script = document.createElement("script");
+    script.src = `${cdnPath}/loader.js`;
+    script.onload = () => loadFrom(cdnPath);
+    document.head.appendChild(script);
+  }
+}

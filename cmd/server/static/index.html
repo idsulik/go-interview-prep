@@ -1,159 +1,234 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>go-interview-prep</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-  <header>
-    <div class="header-row">
-      <div>
+  <header class="app-header">
+    <div class="header-brand">
+      <button id="btn-sidebar-toggle" type="button" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+      <div class="brand-logo">Go</div>
+      <div class="brand-text">
         <h1>go-interview-prep</h1>
-        <p class="subtitle">Write Go, run tests, track progress in the browser.</p>
+        <p class="subtitle">Write Go, run tests, track progress</p>
       </div>
+    </div>
+
+    <div class="header-center">
+      <div id="progress-pill" class="progress-pill" title="Overall progress">
+        <span class="pill-bar"><span id="pill-fill" class="pill-fill" style="width:0%"></span></span>
+        <span id="pill-text">Loading…</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-theme" type="button" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+        <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
       <div id="status-bar" class="status-bar" aria-live="polite">Ready</div>
     </div>
   </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Progress</h2>
-          <button id="btn-refresh-progress" type="button" class="small secondary">Refresh</button>
-        </div>
-        <div class="panel-body" data-section="progress">
-          <div class="section-loader hidden" aria-hidden="true">
-            <div class="spinner"></div>
-            <span class="loader-label">Loading…</span>
+  <div class="app-layout" id="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Progress</h2>
+            <button id="btn-refresh-progress" type="button" class="small secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Refresh
+            </button>
           </div>
-          <div id="progress-summary" class="progress-summary panel-content">
-            <p class="muted">Loading…</p>
+          <div class="panel-body" data-section="progress">
+            <div class="section-loader hidden" aria-hidden="true">
+              <div class="spinner"></div>
+              <span class="loader-label">Loading…</span>
+            </div>
+            <div id="progress-summary" class="progress-summary panel-content">
+              <div class="skeleton skeleton-line w80"></div>
+              <div class="skeleton skeleton-line w60"></div>
+              <div class="skeleton skeleton-line w40"></div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="panel">
-        <h2>Filters</h2>
-        <label>
-          Topic
-          <select id="filter-topic">
-            <option value="">All</option>
-          </select>
-        </label>
-        <label>
-          Level
-          <select id="filter-level">
-            <option value="">All</option>
-            <option value="easy">easy</option>
-            <option value="medium">medium</option>
-            <option value="hard">hard</option>
-          </select>
-        </label>
-        <label>
-          Type
-          <select id="filter-type">
-            <option value="">All</option>
-            <option value="implement">implement</option>
-            <option value="fix">fix</option>
-            <option value="predict">predict</option>
-          </select>
-        </label>
-        <label>
-          Status
-          <select id="filter-status">
-            <option value="">All</option>
-            <option value="solved">solved</option>
-            <option value="todo">todo</option>
-            <option value="unknown">not checked</option>
-          </select>
-        </label>
-      </section>
-
-      <section class="panel task-list-panel">
-        <h2>Tasks</h2>
-        <div class="panel-body" data-section="tasks">
-          <div class="section-loader hidden" aria-hidden="true">
-            <div class="spinner"></div>
-            <span class="loader-label">Loading…</span>
+        <section class="panel task-list-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Tasks</h2>
+            <span id="task-count" class="small muted"></span>
           </div>
-          <ul id="task-list" class="task-list panel-content"></ul>
-        </div>
-      </section>
+          <div class="task-filters">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="filter-search" type="search" placeholder="Search tasks…" autocomplete="off">
+            </div>
+            <div class="filter-row">
+              <div class="chip-group" role="group" aria-label="Level">
+                <button type="button" class="chip active" data-filter-level="">All</button>
+                <button type="button" class="chip chip-easy" data-filter-level="easy">easy</button>
+                <button type="button" class="chip chip-medium" data-filter-level="medium">medium</button>
+                <button type="button" class="chip chip-hard" data-filter-level="hard">hard</button>
+              </div>
+              <button id="btn-filters-more" type="button" class="small ghost" aria-expanded="false">More</button>
+            </div>
+            <div id="filters-extra" class="filters-extra hidden">
+              <label>
+                Topic
+                <select id="filter-topic"><option value="">All</option></select>
+              </label>
+              <label>
+                Type
+                <select id="filter-type">
+                  <option value="">All</option>
+                  <option value="implement">implement</option>
+                  <option value="fix">fix</option>
+                  <option value="predict">predict</option>
+                </select>
+              </label>
+              <label>
+                Status
+                <select id="filter-status">
+                  <option value="">All</option>
+                  <option value="solved">solved</option>
+                  <option value="todo">todo</option>
+                  <option value="unknown">not checked</option>
+                </select>
+              </label>
+            </div>
+            <input id="filter-level" type="hidden" value="">
+          </div>
+          <div class="panel-body no-padding" data-section="tasks">
+            <div class="section-loader hidden" aria-hidden="true">
+              <div class="spinner"></div>
+              <span class="loader-label">Loading…</span>
+            </div>
+            <ul id="task-list" class="task-list panel-content"></ul>
+          </div>
+        </section>
+      </div>
     </aside>
 
-    <main class="main">
-      <section id="welcome" class="panel welcome">
-        <h2>Pick a task</h2>
-        <p class="muted">Choose a task from the list on the left. The editor opens here.</p>
-        <p class="muted small">Progress is checked separately — use <strong>Refresh</strong> in the sidebar. First check runs all tests and may take 1–2 minutes.</p>
-      </section>
+    <div class="main-area">
+      <div class="work-area">
+        <section id="welcome" class="panel welcome">
+          <div class="welcome-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+            </svg>
+          </div>
+          <h2>Pick a task to start</h2>
+          <p class="muted">Choose a task from the sidebar. Your code opens in the editor below.</p>
+          <ul class="welcome-tips">
+            <li>Click <strong>Refresh</strong> in the sidebar to check progress (first run takes 1–2 min).</li>
+            <li>Use filters and search to find tasks by topic, level, or name.</li>
+            <li>Keyboard: <kbd>Ctrl/⌘+S</kbd> save · <kbd>Ctrl/⌘+Enter</kbd> run task · <kbd>Ctrl/⌘+Shift+Enter</kbd> run topic</li>
+          </ul>
+        </section>
 
-      <section id="task-detail" class="panel task-detail hidden">
-        <div class="panel-body" data-section="task">
-          <div class="section-loader hidden" aria-hidden="true">
-            <div class="spinner"></div>
-            <span class="loader-label">Loading task…</span>
-          </div>
-          <div class="panel-content">
-        <div class="task-header">
-          <div>
-            <h2 id="task-title"></h2>
-            <div id="task-badges" class="badges"></div>
-          </div>
-          <div class="actions">
-            <button id="btn-save" type="button">Save</button>
-            <button id="btn-run-task" type="button">Run task</button>
-            <button id="btn-run-topic" type="button" class="secondary">Run topic</button>
-            <button id="btn-run-race" type="button" class="secondary">Run with race</button>
-            <button id="btn-reveal" type="button" class="secondary">Reveal (predict)</button>
-          </div>
-        </div>
+        <section id="task-detail" class="panel task-detail hidden">
+          <div class="panel-body" data-section="task">
+            <div class="section-loader hidden" aria-hidden="true">
+              <div class="skeleton skeleton-line w60"></div>
+              <div class="skeleton skeleton-line w80"></div>
+              <span class="loader-label">Loading task…</span>
+            </div>
+            <div class="panel-content">
+              <div class="task-nav">
+                <button id="btn-prev-task" type="button" class="small secondary" title="Previous task">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                  Prev
+                </button>
+                <button id="btn-next-task" type="button" class="small secondary" title="Next task">
+                  Next
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
 
-        <div id="task-description" class="description"></div>
+              <div class="task-header">
+                <div>
+                  <h2 id="task-title"></h2>
+                  <div id="task-badges" class="badges"></div>
+                </div>
+                <div class="actions">
+                  <button id="btn-save" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                    Save
+                  </button>
+                  <button id="btn-run-task" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Run task
+                  </button>
+                  <button id="btn-run-topic" type="button" class="secondary">Run topic</button>
+                  <button id="btn-run-race" type="button" class="secondary">Run with race</button>
+                  <button id="btn-reveal" type="button" class="secondary hidden">Reveal (predict)</button>
+                </div>
+              </div>
 
-        <details id="hint-block" class="hint-block hidden">
-          <summary>Hint</summary>
-          <div id="task-hint"></div>
-        </details>
+              <div class="content-tabs" role="tablist">
+                <button class="tab-btn active" data-tab="description" role="tab">Description</button>
+                <button class="tab-btn hidden" id="tab-hint" data-tab="hint" role="tab">Hint</button>
+                <button class="tab-btn" data-tab="theory" role="tab">Theory</button>
+              </div>
 
-        <details id="theory-block" class="theory-block">
-          <summary>Theory</summary>
-          <pre id="theory-content"></pre>
-        </details>
+              <div id="tab-panel-description" class="tab-panel active">
+                <div id="task-description" class="description"></div>
+              </div>
+              <div id="tab-panel-hint" class="tab-panel">
+                <div id="task-hint" class="hint-content"></div>
+              </div>
+              <div id="tab-panel-theory" class="tab-panel">
+                <div id="theory-content" class="prose muted">Loading theory…</div>
+              </div>
 
-        <div id="editor" class="editor"></div>
+              <div class="editor-workspace">
+                <div id="editor-panel" class="editor-panel">
+                  <div id="editor" class="editor"></div>
+                </div>
+                <div id="split-handle" class="split-handle" title="Drag to resize"></div>
+                <section class="panel output-panel" id="output-panel">
+                  <div class="panel-head">
+                    <h2 class="panel-title">Test output</h2>
+                    <div class="output-tabs">
+                      <button id="btn-output-friendly" type="button" class="small secondary active" data-mode="friendly">Summary</button>
+                      <button id="btn-output-raw" type="button" class="small secondary" data-mode="raw">Raw</button>
+                    </div>
+                  </div>
+                  <div class="panel-body output-body" data-section="output">
+                    <div class="section-loader hidden" aria-hidden="true">
+                      <div class="spinner"></div>
+                      <span class="loader-label">Running tests…</span>
+                    </div>
+                    <div class="panel-content output-content">
+                      <div id="test-output-friendly" class="test-output-friendly muted">
+                        <p class="placeholder">Run a task to see results here.</p>
+                      </div>
+                      <pre id="test-output-raw" class="test-output hidden muted">Run a task to see output here.</pre>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section class="panel output-panel">
-        <div class="panel-head">
-          <h2>Test output</h2>
-          <div class="output-tabs">
-            <button id="btn-output-friendly" type="button" class="small secondary active" data-mode="friendly">Summary</button>
-            <button id="btn-output-raw" type="button" class="small secondary" data-mode="raw">Raw</button>
-          </div>
-        </div>
-        <div class="panel-body output-body" data-section="output">
-          <div class="section-loader hidden" aria-hidden="true">
-            <div class="spinner"></div>
-            <span class="loader-label">Running tests…</span>
-          </div>
-          <div class="panel-content output-content">
-        <div id="test-output-friendly" class="test-output-friendly muted">
-          <p class="placeholder">Run a task to see results here.</p>
-        </div>
-        <pre id="test-output-raw" class="test-output hidden muted">Run a task to see output here.</pre>
-          </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </div>
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
-  <script src="/app.js"></script>
+  <script src="/vendor/monaco/min/vs/loader.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js'"></script>
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

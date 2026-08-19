@@ -6,5 +6,8 @@ coverage.*
 # Local web UI workspace data
 .goprep-data/
 
+# Monaco editor vendor bundle (run make fetch-monaco)
+cmd/server/static/vendor/monaco/
+
 # Local design notes from tooling; not part of the published repository
 docs/superpowers/

@@ -92,8 +92,10 @@ make test-race TOPIC=syncprim
 
 ## Web UI
 
-Run the exercises in a browser: task list, filters, progress, code editor, and test
-runs without opening an IDE.
+Run the exercises in a browser: task list, filters, search, progress dashboard,
+Monaco code editor, markdown theory, deep links (`#/slices/03`), keyboard shortcuts,
+and light/dark theme — without opening an IDE. Run `make fetch-monaco` once for
+offline editor support (Docker builds fetch it automatically).
 
 ```console
 make server
