@@ -7,7 +7,7 @@ else
 PKG := ./exercises/$(TOPIC)/...
 endif
 
-.PHONY: help test test-race bench verify progress build vet vet-exercises lint fmt fmt-check
+.PHONY: help test test-race bench verify progress build vet vet-exercises lint fmt fmt-check server docker-up docker-down
 
 help:
 	@echo "go-interview-prep"
@@ -17,6 +17,9 @@ help:
 	@echo "  make test-race             run tests with the race detector"
 	@echo "  make bench                 run benchmarks"
 	@echo "  make progress              show how many tasks you have solved"
+	@echo "  make server                run the web UI locally"
+	@echo "  make docker-up             build and run the web UI in Docker"
+	@echo "  make docker-down           stop the Docker web UI"
 	@echo "  make build                 check that every stub still compiles"
 	@echo "  make verify                run exercise tests against solutions/ (maintainers)"
 	@echo "  make vet                   go vet on solutions, tooling and helpers"
@@ -36,7 +39,16 @@ bench:
 	$(GO) test -run '^$$' -bench . -benchmem $(PKG)
 
 progress:
-	@$(GO) run ./cmd/progress
+	@$(GO) run ./cmd/progress $(if $(TOPIC),--topic=$(TOPIC),)
+
+server:
+	$(GO) run ./cmd/server
+
+docker-up:
+	docker compose up --build
+
+docker-down:
+	docker compose down
 
 build:
 	$(GO) build ./...

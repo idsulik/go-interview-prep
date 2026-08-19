@@ -1,0 +1,10 @@
+services:
+  goprep:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - goprep-data:/data
+
+volumes:
+  goprep-data:

@@ -3,5 +3,8 @@
 *.out
 coverage.*
 
+# Local web UI workspace data
+.goprep-data/
+
 # Local design notes from tooling; not part of the published repository
 docs/superpowers/

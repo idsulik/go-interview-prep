@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>go-interview-prep</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>go-interview-prep</h1>
+        <p class="subtitle">Write Go, run tests, track progress in the browser.</p>
+      </div>
+      <div id="status-bar" class="status-bar" aria-live="polite">Ready</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Progress</h2>
+          <button id="btn-refresh-progress" type="button" class="small secondary">Refresh</button>
+        </div>
+        <div class="panel-body" data-section="progress">
+          <div class="section-loader hidden" aria-hidden="true">
+            <div class="spinner"></div>
+            <span class="loader-label">Loading…</span>
+          </div>
+          <div id="progress-summary" class="progress-summary panel-content">
+            <p class="muted">Loading…</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Filters</h2>
+        <label>
+          Topic
+          <select id="filter-topic">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label>
+          Level
+          <select id="filter-level">
+            <option value="">All</option>
+            <option value="easy">easy</option>
+            <option value="medium">medium</option>
+            <option value="hard">hard</option>
+          </select>
+        </label>
+        <label>
+          Type
+          <select id="filter-type">
+            <option value="">All</option>
+            <option value="implement">implement</option>
+            <option value="fix">fix</option>
+            <option value="predict">predict</option>
+          </select>
+        </label>
+        <label>
+          Status
+          <select id="filter-status">
+            <option value="">All</option>
+            <option value="solved">solved</option>
+            <option value="todo">todo</option>
+            <option value="unknown">not checked</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel task-list-panel">
+        <h2>Tasks</h2>
+        <div class="panel-body" data-section="tasks">
+          <div class="section-loader hidden" aria-hidden="true">
+            <div class="spinner"></div>
+            <span class="loader-label">Loading…</span>
+          </div>
+          <ul id="task-list" class="task-list panel-content"></ul>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section id="welcome" class="panel welcome">
+        <h2>Pick a task</h2>
+        <p class="muted">Choose a task from the list on the left. The editor opens here.</p>
+        <p class="muted small">Progress is checked separately — use <strong>Refresh</strong> in the sidebar. First check runs all tests and may take 1–2 minutes.</p>
+      </section>
+
+      <section id="task-detail" class="panel task-detail hidden">
+        <div class="panel-body" data-section="task">
+          <div class="section-loader hidden" aria-hidden="true">
+            <div class="spinner"></div>
+            <span class="loader-label">Loading task…</span>
+          </div>
+          <div class="panel-content">
+        <div class="task-header">
+          <div>
+            <h2 id="task-title"></h2>
+            <div id="task-badges" class="badges"></div>
+          </div>
+          <div class="actions">
+            <button id="btn-save" type="button">Save</button>
+            <button id="btn-run-task" type="button">Run task</button>
+            <button id="btn-run-topic" type="button" class="secondary">Run topic</button>
+            <button id="btn-run-race" type="button" class="secondary">Run with race</button>
+            <button id="btn-reveal" type="button" class="secondary">Reveal (predict)</button>
+          </div>
+        </div>
+
+        <div id="task-description" class="description"></div>
+
+        <details id="hint-block" class="hint-block hidden">
+          <summary>Hint</summary>
+          <div id="task-hint"></div>
+        </details>
+
+        <details id="theory-block" class="theory-block">
+          <summary>Theory</summary>
+          <pre id="theory-content"></pre>
+        </details>
+
+        <div id="editor" class="editor"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="panel-head">
+          <h2>Test output</h2>
+          <div class="output-tabs">
+            <button id="btn-output-friendly" type="button" class="small secondary active" data-mode="friendly">Summary</button>
+            <button id="btn-output-raw" type="button" class="small secondary" data-mode="raw">Raw</button>
+          </div>
+        </div>
+        <div class="panel-body output-body" data-section="output">
+          <div class="section-loader hidden" aria-hidden="true">
+            <div class="spinner"></div>
+            <span class="loader-label">Running tests…</span>
+          </div>
+          <div class="panel-content output-content">
+        <div id="test-output-friendly" class="test-output-friendly muted">
+          <p class="placeholder">Run a task to see results here.</p>
+        </div>
+        <pre id="test-output-raw" class="test-output hidden muted">Run a task to see output here.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

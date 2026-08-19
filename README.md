@@ -90,6 +90,28 @@ make test TOPIC=syncprim
 make test-race TOPIC=syncprim
 ```
 
+## Web UI
+
+Run the exercises in a browser: task list, filters, progress, code editor, and test
+runs without opening an IDE.
+
+```console
+make server
+# open http://localhost:8080
+```
+
+Or with Docker (workspace persisted in a volume):
+
+```console
+make docker-up
+# open http://localhost:8080
+make docker-down
+```
+
+The server copies `exercises/` into a local workspace (`.goprep-data/` by default,
+or `/data` in Docker) so your edits persist across restarts. Progress is computed
+by running tests, same as `make progress`.
+
 You can always fall back to plain Go:
 
 ```console
@@ -149,6 +171,7 @@ exercises/<topic>/     the tasks and all of the tests - this is where you work
 solutions/<topic>/     reference solutions, with commentary on why
 docs/theory/           Q&A cheat sheets per topic, for what code cannot check
 cmd/progress/          the progress tracker
+cmd/server/            the web UI server
 internal/              test helpers shared by the topics
 ```
 
