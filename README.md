@@ -92,6 +92,8 @@ make test-race TOPIC=syncprim
 
 ## Web UI
 
+![Web UI: task list, editor, and progress dashboard](docs/images/web-ui.png)
+
 Run the exercises in a browser: task list, filters, search, progress dashboard,
 Monaco code editor, markdown theory, deep links (`#/slices/03`), keyboard shortcuts,
 and light/dark theme — without opening an IDE. Run `make fetch-monaco` once for
