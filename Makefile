@@ -28,7 +28,7 @@ help:
 	@echo "  make lint                  golangci-lint, if it is installed"
 	@echo "  make fmt                   gofmt -w on the repository"
 	@echo ""
-	@echo "Topics: slices maps concurrency syncprim"
+	@echo "Topics: slices maps strings concurrency syncprim"
 
 test:
 	$(GO) test $(PKG)
