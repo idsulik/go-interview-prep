@@ -907,6 +907,29 @@ input:focus {
   padding-left: 0;
 }
 
+.save-indicator {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.save-indicator.dirty {
+  color: var(--warn);
+}
+
+.save-indicator.saving {
+  color: var(--accent);
+}
+
+.save-indicator.saved {
+  color: var(--good);
+}
+
+.save-indicator.error {
+  color: var(--bad);
+}
+
 .task-nav-btn {
   width: 30px;
   height: 30px;

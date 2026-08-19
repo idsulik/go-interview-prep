@@ -1,4 +1,4 @@
-import { state, formatStatus, resetOutput, markSaved, isDirty } from "./state.js";
+import { state, formatStatus, resetOutput, markSaved } from "./state.js";
 import { renderMarkdown } from "./markdown.js";
 import { getFilteredTasks, getAdjacentTask } from "./routing.js";
 import { syncOutputVisibility } from "./output.js";
@@ -19,6 +19,7 @@ export function getElements() {
     taskTitle: document.getElementById("task-title"),
     taskBadges: document.getElementById("task-badges"),
     btnHint: document.getElementById("btn-hint"),
+    saveIndicator: document.getElementById("save-indicator"),
     btnHintClose: document.getElementById("btn-hint-close"),
     hintPanel: document.getElementById("hint-panel"),
     taskHint: document.getElementById("task-hint"),
@@ -32,7 +33,6 @@ export function getElements() {
     filterLevel: document.getElementById("filter-level"),
     filterType: document.getElementById("filter-type"),
     filterStatus: document.getElementById("filter-status"),
-    btnSave: document.getElementById("btn-save"),
     btnRunTask: document.getElementById("btn-run-task"),
     btnRunMenu: document.getElementById("btn-run-menu"),
     runMenu: document.getElementById("run-menu"),
@@ -110,7 +110,6 @@ export function setStatus(els, text, kind = "") {
 export function setRunning(els, running) {
   state.running = running;
   const disabled = running;
-  els.btnSave.disabled = disabled;
   els.btnRunTask.disabled = disabled;
   els.btnRunMenu.disabled = disabled;
   els.btnRunTopic.disabled = disabled;
@@ -277,14 +276,24 @@ export function updateNavButtons(els) {
   els.btnNextTask.disabled = !next || state.running;
 }
 
-export function updateUnsavedBadge(els) {
-  const existing = els.taskBadges.querySelector(".badge.unsaved");
-  if (isDirty()) {
-    if (!existing) {
-      els.taskBadges.appendChild(badge("Unsaved", "unsaved"));
-    }
-  } else if (existing) {
-    existing.remove();
+let savedHideTimer = null;
+
+const SAVE_LABELS = {
+  idle: "",
+  dirty: "Unsaved",
+  saving: "Saving…",
+  saved: "Saved",
+  error: "Save failed",
+};
+
+export function setSaveIndicator(els, status) {
+  clearTimeout(savedHideTimer);
+  els.saveIndicator.className = `save-indicator ${status}`;
+  els.saveIndicator.classList.toggle("hidden", status === "idle");
+  els.saveIndicator.textContent = SAVE_LABELS[status] || "";
+
+  if (status === "saved") {
+    savedHideTimer = setTimeout(() => setSaveIndicator(els, "idle"), 2000);
   }
 }
 
@@ -297,7 +306,7 @@ export function renderTaskHeader(els, task) {
     badge(task.type),
     badge(formatStatus(task.status), task.status)
   );
-  updateUnsavedBadge(els);
+  setSaveIndicator(els, "idle");
 
   if (task.hint) {
     els.btnHint.classList.remove("hidden");
@@ -455,11 +464,6 @@ export function renderTheory(els, text) {
   renderMarkdown(text, els.theoryContent);
 }
 
-export function confirmUnsaved() {
-  if (!isDirty()) return true;
-  return window.confirm("You have unsaved changes. Discard them?");
-}
-
 export function showWelcome(els) {
   els.welcome.classList.remove("hidden");
   els.taskDetail.classList.add("hidden");
@@ -472,5 +476,5 @@ export function showTaskDetail(els) {
 
 export function markTaskSaved(els) {
   markSaved();
-  updateUnsavedBadge(els);
+  setSaveIndicator(els, "saved");
 }

@@ -135,7 +135,7 @@
           <ul class="welcome-tips">
             <li>Click <strong>Refresh</strong> in the sidebar to check progress (first run takes 1–2 min).</li>
             <li>Use filters and search to find tasks by topic, level, or name.</li>
-            <li>Keyboard: <kbd>Ctrl/⌘+S</kbd> save · <kbd>Ctrl/⌘+Enter</kbd> run task · <kbd>Ctrl/⌘+Shift+Enter</kbd> run topic</li>
+            <li>Edits autosave; blur or <kbd>Ctrl/⌘+S</kbd> saves immediately · <kbd>Ctrl/⌘+Enter</kbd> run task · <kbd>Ctrl/⌘+Shift+Enter</kbd> run topic</li>
           </ul>
         </section>
 
@@ -154,10 +154,11 @@
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
                     </button>
                     <h2 id="task-title"></h2>
-                    <div id="task-badges" class="badges"></div>
                     <button id="btn-next-task" type="button" class="icon-btn task-nav-btn" title="Next task" aria-label="Next task">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
                     </button>
+                    <div id="task-badges" class="badges"></div>
+                    <span id="save-indicator" class="save-indicator hidden" aria-live="polite"></span>
                   </div>
                 </div>
                 <div class="actions">
@@ -168,10 +169,6 @@
                   <button id="btn-theory" type="button" class="secondary" title="View topic theory">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     Theory
-                  </button>
-                  <button id="btn-save" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-                    Save
                   </button>
                   <div class="split-btn" id="run-split">
                     <button id="btn-run-task" type="button" class="split-btn-main">

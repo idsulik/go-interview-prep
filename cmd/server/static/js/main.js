@@ -31,15 +31,17 @@ import {
   initFilters,
   initSplitHandle,
   initEditorFullscreen,
-  confirmUnsaved,
   showWelcome,
   showTaskDetail,
   markTaskSaved,
+  setSaveIndicator,
   updateNavButtons,
-  updateUnsavedBadge,
 } from "./ui.js";
 
 const els = getElements();
+const AUTOSAVE_DELAY_MS = 1500;
+let autosaveTimer = null;
+let saveInFlight = null;
 
 function showError(err) {
   setRunning(els, false);
@@ -77,7 +79,10 @@ async function loadTasks() {
 }
 
 async function openTask(topic, number, { pushRoute = true, replaceRoute = false } = {}) {
-  if (state.current && isDirty() && !confirmUnsaved()) {
+  try {
+    await flushSave();
+  } catch (err) {
+    showError(err);
     return;
   }
 
@@ -116,7 +121,13 @@ async function openTask(topic, number, { pushRoute = true, replaceRoute = false 
 }
 
 async function persistTask({ quiet = false } = {}) {
-  if (!state.current || !state.editor) return;
+  if (!state.current || !state.editor || !isDirty()) return;
+
+  if (saveInFlight) {
+    return saveInFlight;
+  }
+
+  setSaveIndicator(els, "saving");
   const put = () =>
     api(`/api/tasks/${state.current.topic}/${state.current.number}`, {
       method: "PUT",
@@ -124,28 +135,65 @@ async function persistTask({ quiet = false } = {}) {
       body: JSON.stringify({ content: state.editor.getValue() }),
     });
 
-  if (quiet) {
-    await put();
-  } else {
-    setStatus(els, "Saving…", "busy");
-    await withSectionLoading("task", "Saving…", put);
+  saveInFlight = (async () => {
+    try {
+      if (quiet) {
+        await put();
+      } else {
+        setStatus(els, "Saving…", "busy");
+        await withSectionLoading("task", "Saving…", put);
+      }
+      markTaskSaved(els);
+      if (!quiet) {
+        setStatus(els, "Saved", "ok");
+        resetOutput();
+        state.output.message = { kind: "ok", text: "Saved." };
+        renderOutput(els);
+      }
+    } catch (err) {
+      setSaveIndicator(els, "error");
+      throw err;
+    } finally {
+      saveInFlight = null;
+      if (isDirty()) {
+        scheduleAutosave();
+      }
+    }
+  })();
+
+  return saveInFlight;
+}
+
+function scheduleAutosave() {
+  if (!state.current || !state.editor) return;
+  if (!isDirty()) {
+    setSaveIndicator(els, "idle");
+    return;
   }
-  markTaskSaved(els);
-  if (!quiet) {
-    setStatus(els, "Saved", "ok");
-    resetOutput();
-    state.output.message = { kind: "ok", text: "Saved." };
-    renderOutput(els);
+  setSaveIndicator(els, "dirty");
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    persistTask({ quiet: true }).catch(showError);
+  }, AUTOSAVE_DELAY_MS);
+}
+
+async function flushSave() {
+  clearTimeout(autosaveTimer);
+  if (saveInFlight) {
+    await saveInFlight;
+  }
+  if (isDirty()) {
+    await persistTask({ quiet: true });
   }
 }
 
 async function saveTask() {
-  await persistTask();
+  clearTimeout(autosaveTimer);
+  await persistTask({ quiet: true });
 }
 
 async function saveIfDirty() {
-  if (!isDirty()) return;
-  await persistTask({ quiet: true });
+  await flushSave();
 }
 
 async function runStream(path, body, label) {
@@ -270,7 +318,6 @@ function initKeyboard() {
 }
 
 function initEvents() {
-  els.btnSave.addEventListener("click", () => saveTask().catch(showError));
   els.btnRunTask.addEventListener("click", () => runTask().catch(showError));
   els.btnRunTopic.addEventListener("click", () => runTopic(false).catch(showError));
   els.btnRunRace.addEventListener("click", () => runTopic(true).catch(showError));
@@ -303,18 +350,17 @@ function initEvents() {
     if (route) {
       openTask(route.topic, route.number, { pushRoute: false }).catch(showError);
     } else {
-      if (isDirty() && !confirmUnsaved()) {
-        const cur = state.current;
-        if (cur) navigateToTask(cur.topic, cur.number, true);
-        return;
-      }
-      state.current = null;
-      showWelcome(els);
+      flushSave()
+        .then(() => {
+          state.current = null;
+          showWelcome(els);
+        })
+        .catch(showError);
     }
   });
 
   window.addEventListener("beforeunload", (e) => {
-    if (isDirty()) {
+    if (isDirty() || saveInFlight) {
       e.preventDefault();
       e.returnValue = "";
     }
@@ -335,7 +381,13 @@ async function boot() {
   initMonaco((editor) => {
     state.editor = editor;
     editor.onDidChangeModelContent(() => {
-      updateUnsavedBadge(els);
+      scheduleAutosave();
+    });
+    editor.onDidBlurEditorText(() => {
+      clearTimeout(autosaveTimer);
+      if (isDirty()) {
+        persistTask({ quiet: true }).catch(showError);
+      }
     });
 
     if (state.current) {
