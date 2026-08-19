@@ -18,9 +18,12 @@ export function getElements() {
     taskDetail: document.getElementById("task-detail"),
     taskTitle: document.getElementById("task-title"),
     taskBadges: document.getElementById("task-badges"),
-    taskDescription: document.getElementById("task-description"),
+    btnHint: document.getElementById("btn-hint"),
+    btnHintClose: document.getElementById("btn-hint-close"),
+    hintPanel: document.getElementById("hint-panel"),
     taskHint: document.getElementById("task-hint"),
-    tabHint: document.getElementById("tab-hint"),
+    btnTheory: document.getElementById("btn-theory"),
+    theoryView: document.getElementById("theory-view"),
     theoryContent: document.getElementById("theory-content"),
     testOutputFriendly: document.getElementById("test-output-friendly"),
     testOutputRaw: document.getElementById("test-output-raw"),
@@ -31,6 +34,8 @@ export function getElements() {
     filterStatus: document.getElementById("filter-status"),
     btnSave: document.getElementById("btn-save"),
     btnRunTask: document.getElementById("btn-run-task"),
+    btnRunMenu: document.getElementById("btn-run-menu"),
+    runMenu: document.getElementById("run-menu"),
     btnRunTopic: document.getElementById("btn-run-topic"),
     btnRunRace: document.getElementById("btn-run-race"),
     btnReset: document.getElementById("btn-reset"),
@@ -107,8 +112,12 @@ export function setRunning(els, running) {
   const disabled = running;
   els.btnSave.disabled = disabled;
   els.btnRunTask.disabled = disabled;
+  els.btnRunMenu.disabled = disabled;
   els.btnRunTopic.disabled = disabled;
   els.btnRunRace.disabled = disabled;
+  if (disabled) {
+    setRunMenuOpen(els, false);
+  }
   els.btnReset.disabled = disabled;
   els.btnReveal.disabled = disabled;
   els.btnRefreshProgress.disabled = disabled;
@@ -217,17 +226,41 @@ export function renderTaskList(els) {
     return;
   }
 
+  let lastTopic = null;
   tasks.forEach((task) => {
+    if (task.topic !== lastTopic) {
+      lastTopic = task.topic;
+      const header = document.createElement("li");
+      header.className = "task-group-header";
+      header.setAttribute("aria-hidden", "true");
+      const title = document.createElement("span");
+      title.className = "task-group-title";
+      title.textContent = task.topic;
+      header.append(title);
+      els.taskList.appendChild(header);
+    }
+
     const li = document.createElement("li");
     if (state.current && state.current.topic === task.topic && state.current.number === task.number) {
       li.classList.add("active");
     }
-    li.innerHTML = `
-      <div class="task-line">
-        <strong>${String(task.number).padStart(2, "0")} ${task.name}</strong>
-        <span class="status-dot ${task.status}"></span>
-      </div>
-      <div class="meta">${task.topic} · ${task.level} · ${task.type} · ${formatStatus(task.status)}</div>`;
+
+    const line = document.createElement("div");
+    line.className = "task-line";
+    const title = document.createElement("strong");
+    title.textContent = `${String(task.number).padStart(2, "0")} ${task.name}`;
+    const dot = document.createElement("span");
+    dot.className = `status-dot ${task.status}`;
+    line.append(title, dot);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.append(
+      badge(task.level, task.level),
+      document.createTextNode(` · ${task.type} · ${formatStatus(task.status)}`)
+    );
+
+    li.append(line, meta);
     li.addEventListener("click", () => {
       window.dispatchEvent(new CustomEvent("goprep:open-task", { detail: { topic: task.topic, number: task.number } }));
     });
@@ -266,32 +299,66 @@ export function renderTaskHeader(els, task) {
   );
   updateUnsavedBadge(els);
 
-  els.taskDescription.textContent = task.description || "";
-
   if (task.hint) {
-    els.tabHint.classList.remove("hidden");
+    els.btnHint.classList.remove("hidden");
     els.taskHint.textContent = task.hint;
   } else {
-    els.tabHint.classList.add("hidden");
-    switchTab("description");
+    els.btnHint.classList.add("hidden");
   }
+  setHintOpen(els, false);
+  setTheoryView(els, false);
 
   els.btnReveal.classList.toggle("hidden", task.type !== "predict");
 }
 
-export function switchTab(name) {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tab === name);
+export function setTheoryView(els, on) {
+  els.editorWorkspace.classList.toggle("hidden", on);
+  els.theoryView.classList.toggle("hidden", !on);
+  els.btnTheory.classList.toggle("active", on);
+  if (state.editor && !on) {
+    requestAnimationFrame(() => state.editor.layout());
+  }
+}
+
+export function setHintOpen(els, open) {
+  els.hintPanel.classList.toggle("hidden", !open);
+  els.btnHint.classList.toggle("active", open);
+}
+
+export function setRunMenuOpen(els, open) {
+  els.runMenu.classList.toggle("hidden", !open);
+  els.btnRunMenu.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+export function initRunSplit(els) {
+  els.btnRunMenu.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = els.runMenu.classList.contains("hidden");
+    setRunMenuOpen(els, open);
   });
-  document.querySelectorAll(".tab-panel").forEach((panel) => {
-    panel.classList.toggle("active", panel.id === `tab-panel-${name}`);
+
+  els.btnRunTopic.addEventListener("click", () => setRunMenuOpen(els, false));
+  els.btnRunRace.addEventListener("click", () => setRunMenuOpen(els, false));
+
+  document.addEventListener("click", (e) => {
+    if (!els.runMenu.classList.contains("hidden") && !e.target.closest("#run-split")) {
+      setRunMenuOpen(els, false);
+    }
   });
 }
 
-export function initTabs() {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+export function initTaskViews(els) {
+  els.btnTheory.addEventListener("click", () => {
+    const on = els.theoryView.classList.contains("hidden");
+    setTheoryView(els, on);
   });
+
+  els.btnHint.addEventListener("click", () => {
+    const open = els.hintPanel.classList.contains("hidden");
+    setHintOpen(els, open);
+  });
+
+  els.btnHintClose.addEventListener("click", () => setHintOpen(els, false));
 }
 
 export function initSidebar(els) {

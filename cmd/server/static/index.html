@@ -45,27 +45,6 @@
   <div class="app-layout" id="app-layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-inner">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Progress</h2>
-            <button id="btn-refresh-progress" type="button" class="small secondary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-              Refresh
-            </button>
-          </div>
-          <div class="panel-body" data-section="progress">
-            <div class="section-loader hidden" aria-hidden="true">
-              <div class="spinner"></div>
-              <span class="loader-label">Loading…</span>
-            </div>
-            <div id="progress-summary" class="progress-summary panel-content">
-              <div class="skeleton skeleton-line w80"></div>
-              <div class="skeleton skeleton-line w60"></div>
-              <div class="skeleton skeleton-line w40"></div>
-            </div>
-          </div>
-        </section>
-
         <section class="panel task-list-panel">
           <div class="panel-head">
             <h2 class="panel-title">Tasks</h2>
@@ -119,6 +98,27 @@
             <ul id="task-list" class="task-list panel-content"></ul>
           </div>
         </section>
+
+        <section class="panel progress-panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Progress</h2>
+            <button id="btn-refresh-progress" type="button" class="small secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="panel-body" data-section="progress">
+            <div class="section-loader hidden" aria-hidden="true">
+              <div class="spinner"></div>
+              <span class="loader-label">Loading…</span>
+            </div>
+            <div id="progress-summary" class="progress-summary panel-content">
+              <div class="skeleton skeleton-line w80"></div>
+              <div class="skeleton skeleton-line w60"></div>
+              <div class="skeleton skeleton-line w40"></div>
+            </div>
+          </div>
+        </section>
       </div>
     </aside>
 
@@ -147,54 +147,63 @@
               <span class="loader-label">Loading task…</span>
             </div>
             <div class="panel-content">
-              <div class="task-nav">
-                <button id="btn-prev-task" type="button" class="small secondary" title="Previous task">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-                  Prev
-                </button>
-                <button id="btn-next-task" type="button" class="small secondary" title="Next task">
-                  Next
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-              </div>
-
               <div class="task-header">
-                <div>
-                  <h2 id="task-title"></h2>
-                  <div id="task-badges" class="badges"></div>
+                <div class="task-heading">
+                  <div class="task-title-row">
+                    <button id="btn-prev-task" type="button" class="icon-btn task-nav-btn" title="Previous task" aria-label="Previous task">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <h2 id="task-title"></h2>
+                    <div id="task-badges" class="badges"></div>
+                    <button id="btn-next-task" type="button" class="icon-btn task-nav-btn" title="Next task" aria-label="Next task">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                  </div>
                 </div>
                 <div class="actions">
+                  <button id="btn-hint" type="button" class="secondary hidden" title="Show hint">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"/></svg>
+                    Hint
+                  </button>
+                  <button id="btn-theory" type="button" class="secondary" title="View topic theory">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    Theory
+                  </button>
                   <button id="btn-save" type="button">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
                     Save
                   </button>
-                  <button id="btn-run-task" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Run task
-                  </button>
-                  <button id="btn-run-topic" type="button" class="secondary">Run topic</button>
-                  <button id="btn-run-race" type="button" class="secondary">Run with race</button>
+                  <div class="split-btn" id="run-split">
+                    <button id="btn-run-task" type="button" class="split-btn-main">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                      Run
+                    </button>
+                    <button id="btn-run-menu" type="button" class="split-btn-toggle" aria-haspopup="menu" aria-expanded="false" title="More run options" aria-label="More run options">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div id="run-menu" class="split-menu hidden" role="menu">
+                      <button id="btn-run-topic" type="button" class="split-menu-item" role="menuitem">Run topic</button>
+                      <button id="btn-run-race" type="button" class="split-menu-item" role="menuitem">Run with race</button>
+                    </div>
+                  </div>
                   <button id="btn-reset" type="button" class="secondary" title="Restore the original stub">Reset</button>
                   <button id="btn-reveal" type="button" class="secondary hidden">Reveal (predict)</button>
                 </div>
               </div>
 
-              <div class="content-tabs" role="tablist">
-                <button class="tab-btn active" data-tab="description" role="tab">Description</button>
-                <button class="tab-btn hidden" id="tab-hint" data-tab="hint" role="tab">Hint</button>
-                <button class="tab-btn" data-tab="theory" role="tab">Theory</button>
+              <div id="hint-panel" class="hint-panel hidden" role="region" aria-label="Hint">
+                <div class="hint-panel-inner">
+                  <svg class="hint-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"/>
+                  </svg>
+                  <div id="task-hint" class="hint-content"></div>
+                  <button id="btn-hint-close" type="button" class="icon-btn hint-close" title="Close hint" aria-label="Close hint">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
               </div>
 
-              <div id="tab-panel-description" class="tab-panel active">
-                <div id="task-description" class="description"></div>
-              </div>
-              <div id="tab-panel-hint" class="tab-panel">
-                <div id="task-hint" class="hint-content"></div>
-              </div>
-              <div id="tab-panel-theory" class="tab-panel">
-                <div id="theory-content" class="prose muted">Loading theory…</div>
-              </div>
-
+              <div class="task-workspace">
               <div class="editor-workspace" id="editor-workspace">
                 <div id="editor-panel" class="editor-panel">
                   <button id="btn-editor-fs" type="button" class="icon-btn editor-fs-btn" title="Fullscreen editor (Esc)" aria-label="Fullscreen editor">
@@ -225,6 +234,11 @@
                     </div>
                   </div>
                 </section>
+              </div>
+
+              <div id="theory-view" class="theory-view hidden">
+                <div id="theory-content" class="prose muted">Loading theory…</div>
+              </div>
               </div>
             </div>
           </div>

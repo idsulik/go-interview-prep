@@ -25,7 +25,8 @@ import {
   renderTaskList,
   renderTaskHeader,
   renderTheory,
-  initTabs,
+  initRunSplit,
+  initTaskViews,
   initSidebar,
   initFilters,
   initSplitHandle,
@@ -36,7 +37,6 @@ import {
   markTaskSaved,
   updateNavButtons,
   updateUnsavedBadge,
-  switchTab,
 } from "./ui.js";
 
 const els = getElements();
@@ -110,7 +110,6 @@ async function openTask(topic, number, { pushRoute = true, replaceRoute = false 
     resetOutput();
     renderOutput(els);
     renderTaskList(els);
-    switchTab("description");
   });
 
   setStatus(els, "Ready");
@@ -324,7 +323,8 @@ function initEvents() {
 
 async function boot() {
   initTheme(els);
-  initTabs();
+  initTaskViews(els);
+  initRunSplit(els);
   initSidebar(els);
   initFilters(els, () => loadTasks().catch(showError));
   initSplitHandle(els);

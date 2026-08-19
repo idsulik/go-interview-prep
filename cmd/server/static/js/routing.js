@@ -1,5 +1,7 @@
 import { state } from "./state.js";
 
+const LEVEL_ORDER = { easy: 0, medium: 1, hard: 2 };
+
 export function taskRoute(topic, number) {
   const num = String(number).padStart(2, "0");
   return `#/${topic}/${num}`;
@@ -41,7 +43,13 @@ export function getFilteredTasks() {
       return hay.includes(q);
     });
   }
-  return tasks;
+  return [...tasks].sort((a, b) => {
+    if (a.topic !== b.topic) return a.topic.localeCompare(b.topic);
+    const la = LEVEL_ORDER[a.level] ?? 99;
+    const lb = LEVEL_ORDER[b.level] ?? 99;
+    if (la !== lb) return la - lb;
+    return a.number - b.number;
+  });
 }
 
 export function getAdjacentTask(direction) {
