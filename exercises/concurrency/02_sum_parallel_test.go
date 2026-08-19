@@ -1,6 +1,7 @@
 package concurrency
 
 import (
+	"math"
 	"testing"
 	"time"
 )
@@ -13,6 +14,11 @@ func Test02_SumParallel(t *testing.T) {
 		wantBig += i
 	}
 
+	wantSubSliceSum := 0
+	for _, v := range big[100:200] {
+		wantSubSliceSum += v
+	}
+
 	tests := []struct {
 		name    string
 		nums    []int
@@ -22,13 +28,18 @@ func Test02_SumParallel(t *testing.T) {
 		{"one worker", []int{1, 2, 3, 4}, 1, 10},
 		{"two workers", []int{1, 2, 3, 4}, 2, 10},
 		{"three workers, uneven split", []int{1, 2, 3, 4, 5}, 3, 15},
+		{"five elements four workers", []int{1, 2, 3, 4, 5}, 4, 15},
 		{"more workers than elements", []int{1, 2}, 8, 3},
+		{"huge workers count", []int{1, 2, 3}, 10000, 6},
 		{"zero workers behaves as one", []int{1, 2, 3}, 0, 6},
 		{"negative workers behaves as one", []int{1, 2, 3}, -4, 6},
 		{"negative values", []int{-5, 5, -1}, 2, -1},
 		{"empty input", nil, 4, 0},
+		{"empty non-nil slice", []int{}, 4, 0},
 		{"single element", []int{7}, 4, 7},
+		{"sub-slice input", big[100:200], 4, wantSubSliceSum},
 		{"thousand elements", big, 8, wantBig},
+		{"large numbers overflow check", []int{math.MaxInt64 - 10, 5, 2}, 2, math.MaxInt64 - 3},
 	}
 
 	for _, tc := range tests {
