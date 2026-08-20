@@ -1,6 +1,7 @@
 // Package concurrency holds interview exercises about goroutines and channels:
-// buffered versus unbuffered, closing, ranging, select, nil channels, and the
-// two classic failure modes - leaking a goroutine and blocking forever.
+// buffered versus unbuffered, closing, ranging, select, nil channels,
+// context cancellation, non-blocking send, and the two classic failure modes -
+// leaking a goroutine and blocking forever.
 //
 //	make test TOPIC=concurrency
 //	make test-race TOPIC=concurrency

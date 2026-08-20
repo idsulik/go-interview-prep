@@ -1,8 +1,9 @@
 # concurrency
 
 Goroutines and channels: buffered versus unbuffered, who closes a channel and
-when, `select`, nil channels, and the two failure modes that matter in production
-- leaking a goroutine and blocking forever.
+when, `select`, nil channels, cancellation with `context.Context`, non-blocking
+send, and the two failure modes that matter in production - leaking a goroutine
+and blocking forever.
 
 ```console
 make test TOPIC=concurrency
@@ -25,8 +26,14 @@ Theory: [../../docs/theory/concurrency.md](../../docs/theory/concurrency.md)
 | 07 | `RaceWinner` | medium | fix |
 | 08 | an unbuffered handoff | medium | predict |
 | 09 | closed and nil channels | hard | predict |
+| 10 | `ContextWorker` | medium | implement |
+| 11 | `FetchWithTimeout` | easy | fix |
+| 12 | `TrySend` | easy | implement |
 
 ## Hints
+
+Open one only when you are stuck. They are kept here rather than in the task
+files so you do not read them by accident.
 
 <details>
 <summary>01 Generator</summary>
@@ -97,4 +104,28 @@ Buffered values survive `close` and can still be received. After the buffer is
 drained, receives return immediately with the zero value and `false`. Two channel
 operations panic, with different messages. A nil channel is never ready in a
 `select`, which is why `default` wins.
+</details>
+
+<details>
+<summary>10 ContextWorker</summary>
+
+One `for` / `select` loop with two cases: `<-ctx.Done()` and `v, ok := <-in`.
+When `ok` is false the channel is closed. A `for v := range in` cannot see the
+cancel while it is blocked on receive.
+</details>
+
+<details>
+<summary>11 FetchWithTimeout</summary>
+
+`defer cancel()` on the line after `WithTimeout`. Calling `cancel` only after a
+successful fetch leaves the timer running when `fetch` returns an error - and
+that is the path that happens all the time.
+</details>
+
+<details>
+<summary>12 TrySend</summary>
+
+`select { case ch <- v: return true; default: return false }`. `len(ch) < cap(ch)`
+looks equivalent and is not: an unbuffered channel has length 0 and capacity 0
+even when a receiver is already waiting.
 </details>

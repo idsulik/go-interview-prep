@@ -71,6 +71,32 @@ Random choice means you cannot express priority directly; you fake it with a
 nested non-blocking `select` on the high-priority channel first.
 </details>
 
+### How do you send or receive without blocking?
+
+<details>
+<summary>Answer</summary>
+
+Give `select` a `default`. If no other case is ready, `default` runs immediately:
+
+```go
+select {
+case ch <- v:
+    return true
+default:
+    return false
+}
+```
+
+The same shape works for a receive. A full buffer and an unbuffered channel with
+no receiver are the same thing from `select`'s point of view: the send is not
+ready.
+
+Do not write `len(ch) < cap(ch)` instead. An unbuffered channel has `len` 0 and
+`cap` 0 even when a receiver is already waiting, so that check drops a send that
+would have succeeded. The idiom is used for metrics, rate limiting, and any
+"drop if busy" path that must not stall the caller.
+</details>
+
 ### What is a goroutine leak, and how do you find one?
 
 <details>
@@ -133,6 +159,28 @@ Worth knowing both: interview questions and older code are full of the explicit
 You do not - you ask it to stop, and it has to cooperate. Close a `done` channel or
 cancel a `context.Context`, and have the goroutine select on it. There is no kill,
 no priority, no identity you can hold.
+
+`context.WithCancel` / `WithTimeout` / `WithDeadline` all return a child and a
+`cancel` function. Cancelling the parent cancels the children. The child is what
+you pass into the goroutine; the goroutine's loop looks like:
+
+```go
+for {
+    select {
+    case <-ctx.Done():
+        return
+    case v, ok := <-in:
+        if !ok {
+            return
+        }
+        // work
+    }
+}
+```
+
+Always `defer cancel()` immediately after the `With*` call, even if you think the
+timeout will fire first. Forgetting it leaks the timer until the deadline, which
+is a real production bug and the `lostcancel` vet check. `cancel` is idempotent.
 
 Which means every blocking operation inside a long-lived goroutine needs a
 cancellation path, or you have built a leak.

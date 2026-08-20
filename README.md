@@ -157,7 +157,7 @@ in - contributions welcome.
 | 06 | `errors` | planned | sentinels, `%w`, `errors.Is`/`As`, custom types, panic/recover, defer order |
 | 07 | `closures` | planned | loop variable capture, defer argument evaluation, named returns |
 | 08 | `generics` | planned | type parameters, constraints, generic containers |
-| 09 | [`concurrency`](exercises/concurrency) | ready | goroutines, channels, close, select, nil channels, leaks and deadlocks |
+| 09 | [`concurrency`](exercises/concurrency) | ready | goroutines, channels, close, select, context, non-blocking send, leaks and deadlocks |
 | 10 | `patterns` | planned | worker pool, fan-in/fan-out, pipeline, semaphore, rate limiter, or-done |
 | 11 | [`syncprim`](exercises/syncprim) | ready | `Mutex`, `RWMutex`, `atomic`, `Once`, data races, copied locks |
 | 12 | `contextpkg` | planned | cancellation, timeouts, propagation, `WithValue` and its limits |
