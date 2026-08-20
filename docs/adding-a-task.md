@@ -48,6 +48,29 @@ Do not put an interview note in the exercise file - it is a hint. Put it in the
 matching `solutions/<topic>/NN_snake_case.go` header instead: what the
 interviewer is really probing, or the follow-up this task sets up.
 
+### Requirements specify *what*, not *how*
+
+Keep the requirements a black-box contract. The tests, the README hint, and
+`docs/theory/<topic>.md` are where the *how* and the *why* live.
+
+- Spell out what the tests check: complexity, allocations, edge cases (`nil`,
+  empty, zero, negative), and concurrency (`no data race`, `readers must not
+  block each other`). Expected input/output is fine: `IntValue((*int)(nil)) is
+  0, false`.
+- Do not name a stdlib helper or type unless it is already in the signature.
+  `sync.RWMutex`, `strings.Builder`, `strings.Join` belong in the hint.
+- Do not describe the algorithm. `exactly one allocation` and
+  `O(min(len(a), len(b))) time` are contracts; `size the slice up front` and
+  `iterate the smaller map` are not.
+- Do not teach the language fact the task is there to uncover. `item == nil`,
+  `using a type switch`, `a typed nil is not a nil interface`, `ranging a nil
+  channel blocks forever`, and `pointer receiver for a reason` are all spoilers.
+
+`fix` tasks often have no Requirements list. The prose still follows the same
+rule: state the observable failure (`the test fails for names that are in the
+store`, `Squares never returns`, `a goroutine leak`), never the mechanism
+(`blocked on send`, `return err is a typed nil`).
+
 `Level` is `easy`, `medium` or `hard`. `Type` is `implement`, `fix` or `predict`.
 Aim for roughly 5 `implement`, 2 `fix` and 2 `predict` per topic, spread about
 3 easy / 4 medium / 2 hard.
@@ -103,6 +126,10 @@ explanation rather than letting the test panic.
   `VERIFY_FLAGS="-count=5" make verify`.
 
 ## `fix` tasks
+
+The header describes the symptom, not the diagnosis. "Looks reasonable, the test
+fails" is enough; naming the missing `close`, the copied WaitGroup, or the typed
+nil gives the exercise away.
 
 The planted bug must be realistic, must compile, and must fail *deterministically*
 - either a wrong value, or a hang that a timeout catches. A bug that only shows up
