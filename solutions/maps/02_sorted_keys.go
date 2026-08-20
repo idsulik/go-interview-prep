@@ -9,7 +9,6 @@ import "sort"
 //
 // Requirements:
 //   - a nil or empty map returns a slice of length 0
-//   - size the result slice up front: you already know how many keys there are
 //
 // Interview note: Go randomises map iteration order on purpose, so any code
 // that needs a stable order has to sort. This is the most common helper in real

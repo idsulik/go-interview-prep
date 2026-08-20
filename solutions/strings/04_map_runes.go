@@ -9,11 +9,11 @@ import "unicode/utf8"
 // If f returns a negative rune, drop that character with no replacement.
 //
 // Requirements:
-//   - iterate runes, not bytes: f sees 'г', never a continuation byte
+//   - f is applied to each rune of s
 //   - an invalid UTF-8 byte is passed to f as utf8.RuneError
 //   - empty s returns ""
 //   - dropping every rune returns ""
-//   - do not concatenate with += in a loop; build the result in linear time
+//   - build the result in linear time; += in a loop is not acceptable
 //
 // Interview note: this is strings.Map. The interesting bits are the drop rule
 // and not using +=. A follow-up is "what does f receive for invalid UTF-8?"

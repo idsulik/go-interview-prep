@@ -8,9 +8,7 @@ package strings
 // Requirements:
 //   - nil or empty parts returns ""
 //   - a single element is returned as-is
-//   - do not concatenate with += in a loop; that is quadratic in the number of
-//     parts. Build the result in linear time (strings.Builder, strings.Join,
-//     or a pre-sized []byte).
+//   - linear time in the total number of bytes; += in a loop is not acceptable
 func Concat(parts []string) string {
 	// TODO: implement Concat
 	return ""

@@ -9,7 +9,7 @@ package maps
 // Requirements:
 //   - never return nil, even when the intersection is empty
 //   - do not modify a or b
-//   - iterate over the smaller set, so the work is O(min(len(a), len(b)))
+//   - O(min(len(a), len(b))) time
 //
 // Interview note: map[string]struct{} is the idiomatic Go set because struct{}
 // occupies no memory. Be ready to say why it beats map[string]bool.

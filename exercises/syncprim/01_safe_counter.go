@@ -12,8 +12,7 @@ package syncprim
 //   - Value returns the current count
 //   - Reset sets the count to zero and returns the value it had before
 //   - no data race: run `make test-race TOPIC=syncprim`
-//   - do not copy the struct anywhere; the methods take a pointer receiver for a
-//     reason
+//   - do not copy the struct
 type SafeCounter struct {
 	// TODO: add the fields you need
 }

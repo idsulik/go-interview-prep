@@ -7,8 +7,8 @@ package slices
 // every element of both, duplicates included.
 //
 // Requirements:
-//   - exactly one allocation: size the result up front, then fill it
-//   - O(len(a)+len(b)) time; do not concatenate and sort
+//   - exactly one allocation
+//   - O(len(a)+len(b)) time
 //   - a and b must not be modified
 //   - merging two empty slices returns an empty, non-nil slice
 //

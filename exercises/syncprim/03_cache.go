@@ -3,15 +3,15 @@ package syncprim
 // --- Task 03: Cache ----------------------------------------------------------
 // Level: medium | Type: implement
 //
-// Implement a small concurrent map behind a sync.RWMutex.
+// Implement a small concurrent map. Readers must not block each other.
 //
 // Requirements:
 //   - NewCache returns a ready-to-use cache
 //   - Get reports the value and whether the key is present
 //   - Set stores a value, Delete removes one, Len reports the size
 //   - Keys returns every key in ascending order
-//   - readers must not block each other: many concurrent Get calls have to be
-//     able to hold the read lock at the same time
+//   - readers must not block each other: many concurrent Get calls have to
+//     proceed at the same time
 //   - no data race: run `make test-race TOPIC=syncprim`
 type Cache struct {
 	// TODO: add the fields you need

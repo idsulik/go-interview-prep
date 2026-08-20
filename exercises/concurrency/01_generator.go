@@ -7,11 +7,11 @@ package concurrency
 // caller can consume it with a plain range loop.
 //
 // Requirements:
-//   - never return nil: ranging over a nil channel blocks forever
+//   - never return nil
 //   - n <= 0 returns an already-closed channel that yields nothing
 //   - Generator must not block: it returns immediately and produces values in a
 //     goroutine
-//   - close the channel exactly once, from the sending side
+//   - close the channel exactly once
 func Generator(n int) <-chan int {
 	// TODO: implement Generator
 	return nil

@@ -9,8 +9,7 @@ package concurrency
 //
 // Requirements:
 //   - return as soon as the first function returns; do not wait for the rest
-//   - no goroutine may stay blocked after every function has returned: give the
-//     channel enough room for all of them
+//   - no goroutine may stay blocked after every function has returned
 //   - an empty or nil slice returns the empty string
 func FirstResult(fns []func() string) string {
 	// TODO: implement FirstResult

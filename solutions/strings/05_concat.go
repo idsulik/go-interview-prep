@@ -8,9 +8,7 @@ package strings
 // Requirements:
 //   - nil or empty parts returns ""
 //   - a single element is returned as-is
-//   - do not concatenate with += in a loop; that is quadratic in the number of
-//     parts. Build the result in linear time (strings.Builder, strings.Join,
-//     or a pre-sized []byte).
+//   - linear time in the total number of bytes; += in a loop is not acceptable
 //
 // Interview note: += in a loop is the thing they want you to refuse. Pre-size
 // or use strings.Builder / strings.Join. The follow-up is why the naive version

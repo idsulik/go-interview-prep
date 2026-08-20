@@ -13,7 +13,6 @@ import "io"
 //   - Write on the wrapper must write to w and add the returned n to the counter
 //   - the same *int is updated by every Write, including short writes
 //   - if w.Write returns an error, forward it
-//   - do not assume w is a *bytes.Buffer; the tests use more than one type
 func CountingWriter(w io.Writer) (io.Writer, *int) {
 	// TODO: implement CountingWriter
 	return nil, nil
