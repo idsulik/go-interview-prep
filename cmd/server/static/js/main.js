@@ -36,6 +36,7 @@ import {
   markTaskSaved,
   setSaveIndicator,
   updateNavButtons,
+  setSolutionView,
 } from "./ui.js";
 
 const els = getElements();
@@ -310,6 +311,32 @@ async function resetTask() {
   setStatus(els, "Reset", "ok");
 }
 
+async function showSolution() {
+  if (!state.current) return;
+
+  const open = els.solutionView.classList.contains("hidden");
+  if (!open) {
+    setSolutionView(els, false);
+    return;
+  }
+
+  if (!state.current.solutionContent) {
+    const ok = window.confirm(
+      "Show the reference solution? This reveals the answer for this task."
+    );
+    if (!ok) return;
+
+    setStatus(els, "Loading solution…", "busy");
+    const res = await api(
+      `/api/tasks/${state.current.topic}/${state.current.number}/solution`
+    );
+    state.current.solutionContent = res.content;
+  }
+
+  setSolutionView(els, true, state.current.solutionContent);
+  setStatus(els, "Solution shown");
+}
+
 function navigateAdjacent(direction) {
   const task = getAdjacentTask(direction);
   if (task) {
@@ -340,6 +367,7 @@ function initEvents() {
   els.btnRunTopic.addEventListener("click", () => runTopic(false).catch(showError));
   els.btnRunRace.addEventListener("click", () => runTopic(true).catch(showError));
   els.btnReset.addEventListener("click", () => resetTask().catch(showError));
+  els.btnSolution.addEventListener("click", () => showSolution().catch(showError));
   els.btnReveal.addEventListener("click", () => {
     state.revealNext = true;
     runTask().catch(showError);

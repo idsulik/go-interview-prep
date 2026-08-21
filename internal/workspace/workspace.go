@@ -15,6 +15,7 @@ const (
 	defaultDataDir   = ".goprep-data"
 	defaultWorkspace = "default"
 	exercisesDir     = "exercises"
+	solutionsDir     = "solutions"
 	internalDir      = "internal"
 	goModFile        = "go.mod"
 	docsTheoryDir    = "docs/theory"
@@ -172,6 +173,26 @@ func (w *Workspace) taskFilePath(topic, filename string) (string, error) {
 		return "", err
 	}
 	return path, nil
+}
+
+// ReadSolution returns solutions/<topic>/<filename> from the repository.
+// It does not write to the workspace.
+func (w *Workspace) ReadSolution(topic, filename string) ([]byte, error) {
+	if topic == "" || filename == "" {
+		return nil, fmt.Errorf("topic and filename are required")
+	}
+	if strings.Contains(topic, "/") || strings.Contains(filename, "/") {
+		return nil, fmt.Errorf("path traversal is not allowed")
+	}
+	if !strings.HasSuffix(filename, ".go") || strings.HasSuffix(filename, "_test.go") {
+		return nil, fmt.Errorf("only exercise .go files have solutions")
+	}
+	path := filepath.Join(w.RepoRoot, solutionsDir, topic, filename)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read solution: %w", err)
+	}
+	return data, nil
 }
 
 // ReadTheory returns docs/theory/<topic>.md from the repository.

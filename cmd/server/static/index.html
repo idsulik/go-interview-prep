@@ -166,6 +166,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"/></svg>
                     Hint
                   </button>
+                  <button id="btn-solution" type="button" class="secondary" title="Show reference solution">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                    Solution
+                  </button>
                   <button id="btn-theory" type="button" class="secondary" title="View topic theory">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     Theory
@@ -235,6 +239,16 @@
 
               <div id="theory-view" class="theory-view hidden">
                 <div id="theory-content" class="prose muted">Loading theory…</div>
+              </div>
+
+              <div id="solution-view" class="solution-view hidden" role="region" aria-label="Reference solution">
+                <div class="solution-view-head">
+                  <h3 class="solution-view-title">Reference solution</h3>
+                  <button id="btn-solution-close" type="button" class="icon-btn" title="Close solution" aria-label="Close solution">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+                <div id="solution-editor" class="solution-editor"></div>
               </div>
               </div>
             </div>

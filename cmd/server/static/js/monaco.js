@@ -28,9 +28,45 @@ function stateEditor() {
 }
 
 export function syncMonacoTheme() {
-  if (typeof monaco === "undefined" || !window.__goprepEditor) return;
+  if (typeof monaco === "undefined") return;
   const theme = document.documentElement.getAttribute("data-theme") || "dark";
   monaco.editor.setTheme(theme === "light" ? "vs" : "vs-dark");
+}
+
+export function ensureSolutionEditor() {
+  if (typeof monaco === "undefined") return null;
+  if (window.__goprepSolutionEditor) return window.__goprepSolutionEditor;
+
+  const theme = document.documentElement.getAttribute("data-theme") || "dark";
+  const editor = monaco.editor.create(document.getElementById("solution-editor"), {
+    value: "",
+    language: "go",
+    theme: theme === "light" ? "vs" : "vs-dark",
+    readOnly: true,
+    automaticLayout: true,
+    minimap: { enabled: false },
+    fontSize: 14,
+    fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+    scrollBeyondLastLine: false,
+    padding: { top: 8 },
+    domReadOnly: true,
+  });
+  window.__goprepSolutionEditor = editor;
+  return editor;
+}
+
+export function setSolutionEditorContent(content) {
+  const editor = ensureSolutionEditor();
+  if (!editor) return;
+  editor.setValue(content || "");
+  editor.setScrollTop(0);
+  requestAnimationFrame(() => editor.layout());
+}
+
+export function layoutSolutionEditor() {
+  if (window.__goprepSolutionEditor) {
+    requestAnimationFrame(() => window.__goprepSolutionEditor.layout());
+  }
 }
 
 const MARKER_OWNER = "goprep-gofmt";

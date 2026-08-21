@@ -289,6 +289,62 @@ func TestOpenBootstrap(t *testing.T) {
 	}
 }
 
+func TestReadSolution(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+	solution := `package slices
+
+func RemoveAt(s []int, i int) []int { return append(s[:i], s[i+1:]...) }
+`
+	if err := writeFile(repo, "solutions/slices/01_sample.go", solution); err != nil {
+		t.Fatal(err)
+	}
+
+	ws, err := Open(Config{RepoRoot: repo, DataDir: t.TempDir(), WorkspaceID: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := ws.ReadSolution("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != solution {
+		t.Fatalf("got %q\nwant %q", got, solution)
+	}
+
+	workspaceFile, err := ws.ReadFile("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(workspaceFile), "append") {
+		t.Fatal("ReadSolution wrote into the workspace")
+	}
+}
+
+func TestReadSolutionRejectsTraversal(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+	ws, err := Open(Config{RepoRoot: repo, DataDir: t.TempDir(), WorkspaceID: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := ws.ReadSolution("../secret", "01_sample.go"); err == nil {
+		t.Fatal("expected error for topic traversal")
+	}
+	if _, err := ws.ReadSolution("slices", "../go.mod"); err == nil {
+		t.Fatal("expected error for filename traversal")
+	}
+	if _, err := ws.ReadSolution("slices", "99_missing.go"); err == nil {
+		t.Fatal("expected error for missing solution")
+	}
+}
+
 func writeMinimalRepo(root string) error {
 	exercises := `package slices
 

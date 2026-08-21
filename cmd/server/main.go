@@ -209,6 +209,8 @@ func (s *server) handleTask(w http.ResponseWriter, r *http.Request) {
 		s.runTaskTest(w, r, topic, number)
 	case len(parts) == 3 && parts[2] == "reset" && r.Method == http.MethodPost:
 		s.resetTask(w, topic, number)
+	case len(parts) == 3 && parts[2] == "solution" && r.Method == http.MethodGet:
+		s.getSolution(w, topic, number)
 	default:
 		methodNotAllowed(w)
 	}
@@ -305,6 +307,37 @@ func (s *server) putTask(w http.ResponseWriter, r *http.Request, topic string, n
 	}
 
 	writeJSON(w, map[string]string{"status": "saved"})
+}
+
+func (s *server) getSolution(w http.ResponseWriter, topic string, number int) {
+	tasks, err := s.collectTasks(topic)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	task := progress.TaskByNumber(tasks, topic, number)
+	if task == nil {
+		writeError(w, http.StatusNotFound, fmt.Errorf("task not found"))
+		return
+	}
+
+	filename := filepath.Base(task.File)
+	content, err := s.ws.ReadSolution(topic, filename)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			writeError(w, http.StatusNotFound, fmt.Errorf("solution not found"))
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	writeJSON(w, map[string]any{
+		"topic":    topic,
+		"number":   number,
+		"filename": filename,
+		"content":  string(content),
+	})
 }
 
 func (s *server) resetTask(w http.ResponseWriter, topic string, number int) {

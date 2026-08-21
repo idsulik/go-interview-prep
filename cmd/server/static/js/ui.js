@@ -2,6 +2,7 @@ import { state, formatStatus, resetOutput, markSaved } from "./state.js";
 import { renderMarkdown } from "./markdown.js";
 import { getFilteredTasks, getAdjacentTask } from "./routing.js";
 import { syncOutputVisibility } from "./output.js";
+import { setSolutionEditorContent, layoutSolutionEditor } from "./monaco.js";
 
 const sectionLoading = {};
 
@@ -23,6 +24,10 @@ export function getElements() {
     btnHintClose: document.getElementById("btn-hint-close"),
     hintPanel: document.getElementById("hint-panel"),
     taskHint: document.getElementById("task-hint"),
+    btnSolution: document.getElementById("btn-solution"),
+    btnSolutionClose: document.getElementById("btn-solution-close"),
+    solutionView: document.getElementById("solution-view"),
+    solutionEditor: document.getElementById("solution-editor"),
     btnTheory: document.getElementById("btn-theory"),
     theoryView: document.getElementById("theory-view"),
     theoryContent: document.getElementById("theory-content"),
@@ -119,6 +124,7 @@ export function setRunning(els, running) {
   }
   els.btnReset.disabled = disabled;
   els.btnReveal.disabled = disabled;
+  els.btnSolution.disabled = disabled;
   els.btnRefreshProgress.disabled = disabled;
   els.btnPrevTask.disabled = disabled;
   els.btnNextTask.disabled = disabled;
@@ -378,16 +384,44 @@ export function renderTaskHeader(els, task) {
     els.btnHint.classList.add("hidden");
   }
   setHintOpen(els, false);
+  setSolutionView(els, false);
   setTheoryView(els, false);
 
   els.btnReveal.classList.toggle("hidden", task.type !== "predict");
 }
 
 export function setTheoryView(els, on) {
-  els.editorWorkspace.classList.toggle("hidden", on);
+  if (on) {
+    els.solutionView.classList.add("hidden");
+    els.btnSolution.classList.remove("active");
+  }
   els.theoryView.classList.toggle("hidden", !on);
   els.btnTheory.classList.toggle("active", on);
-  if (state.editor && !on) {
+  syncEditorVisibility(els);
+}
+
+export function setSolutionView(els, on, content = null) {
+  if (on) {
+    els.theoryView.classList.add("hidden");
+    els.btnTheory.classList.remove("active");
+    if (typeof content === "string") {
+      setSolutionEditorContent(content);
+    }
+  }
+  els.solutionView.classList.toggle("hidden", !on);
+  els.btnSolution.classList.toggle("active", on);
+  syncEditorVisibility(els);
+  if (on) {
+    layoutSolutionEditor();
+  }
+}
+
+function syncEditorVisibility(els) {
+  const showEditor =
+    els.theoryView.classList.contains("hidden") &&
+    els.solutionView.classList.contains("hidden");
+  els.editorWorkspace.classList.toggle("hidden", !showEditor);
+  if (state.editor && showEditor) {
     requestAnimationFrame(() => state.editor.layout());
   }
 }
@@ -431,6 +465,8 @@ export function initTaskViews(els) {
   });
 
   els.btnHintClose.addEventListener("click", () => setHintOpen(els, false));
+
+  els.btnSolutionClose.addEventListener("click", () => setSolutionView(els, false));
 }
 
 export function initSidebar(els) {
