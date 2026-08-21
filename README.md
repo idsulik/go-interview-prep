@@ -144,7 +144,7 @@ status.
 
 ## Topics
 
-Ten topics are complete. The rest are planned, and
+Eleven topics are complete. The rest are planned, and
 [docs/adding-a-task.md](docs/adding-a-task.md) is the template for filling them
 in - contributions welcome.
 
@@ -159,17 +159,17 @@ in - contributions welcome.
 | 07 | [`closures`](exercises/closures) | ready | loop variable capture, defer argument evaluation, named returns |
 | 08 | [`generics`](exercises/generics) | ready | type parameters, constraints, generic containers |
 | 09 | [`concurrency`](exercises/concurrency) | ready | goroutines, channels, close, select, context, non-blocking send, leaks and deadlocks |
-| 10 | `patterns` | planned | worker pool, fan-in/fan-out, pipeline, semaphore, rate limiter, or-done |
+| 10 | [`contextpkg`](exercises/contextpkg) | ready | cancellation, timeouts, parent/child trees, `WithValue` and its limits |
 | 11 | [`syncprim`](exercises/syncprim) | ready | `Mutex`, `RWMutex`, `atomic`, `Once`, data races, copied locks |
-| 12 | `contextpkg` | planned | cancellation, timeouts, propagation, `WithValue` and its limits |
+| 12 | `patterns` | planned | worker pool, fan-in/fan-out, pipeline, semaphore, rate limiter, or-done |
 | 13 | `runtime` | planned | stack vs heap, escape analysis, GC, `GOMAXPROCS`, happens-before |
 | 14 | `algorithms` | planned | two pointers, sliding window, binary search, LRU, stack/queue |
 | 15 | `stdlib` | planned | `sort`, `encoding/json`, `io.Reader`/`Writer`, `time`, table tests |
 
 A suggested order: `slices` and `maps` first, since they come up in every
 interview regardless of level, then `strings`, then `structs`, then
-`interfaces`, then `errors`, then `closures`, then `generics`, then `concurrency`, then
-`syncprim`.
+`interfaces`, then `errors`, then `closures`, then `generics`, then `concurrency`,
+then `contextpkg`, then `syncprim`.
 
 ## Repository layout
 

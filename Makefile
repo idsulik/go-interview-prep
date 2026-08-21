@@ -28,7 +28,7 @@ help:
 	@echo "  make lint                  golangci-lint, if it is installed"
 	@echo "  make fmt                   gofmt -w on the repository"
 	@echo ""
-	@echo "Topics: slices maps strings structs interfaces errors closures generics concurrency syncprim"
+	@echo "Topics: slices maps strings structs interfaces errors closures generics concurrency contextpkg syncprim"
 
 test:
 	$(GO) test $(PKG)
