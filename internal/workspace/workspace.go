@@ -115,7 +115,7 @@ func (w *Workspace) WriteFile(topic, filename string, content []byte) error {
 	if err != nil {
 		return err
 	}
-	formatted, err := gofmt(content)
+	formatted, err := gofmt(content, filepath.Join(exercisesDir, topic, filename))
 	if err != nil {
 		return err
 	}
@@ -301,12 +301,19 @@ func copyFile(src, dst string) error {
 	return out.Close()
 }
 
-func gofmt(content []byte) ([]byte, error) {
+func gofmt(content []byte, filename string) ([]byte, error) {
 	cmd := exec.Command("gofmt", "-s")
 	cmd.Stdin = bytes.NewReader(content)
-	out, err := cmd.Output()
+	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return nil, fmt.Errorf("gofmt failed: %w", err)
+		msg := strings.TrimSpace(string(out))
+		if msg == "" {
+			return nil, fmt.Errorf("gofmt failed: %w", err)
+		}
+		if filename != "" {
+			msg = strings.ReplaceAll(msg, "<standard input>", filename)
+		}
+		return nil, fmt.Errorf("gofmt failed:\n%s", msg)
 	}
 	return bytes.TrimSpace(out), nil
 }
