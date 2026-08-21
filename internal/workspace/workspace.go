@@ -310,10 +310,7 @@ func gofmt(content []byte, filename string) ([]byte, error) {
 		if msg == "" {
 			return nil, fmt.Errorf("gofmt failed: %w", err)
 		}
-		if filename != "" {
-			msg = strings.ReplaceAll(msg, "<standard input>", filename)
-		}
-		return nil, fmt.Errorf("gofmt failed:\n%s", msg)
+		return nil, newGofmtError(msg, filename)
 	}
 	return bytes.TrimSpace(out), nil
 }

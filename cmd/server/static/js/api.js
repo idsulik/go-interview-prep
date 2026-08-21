@@ -2,7 +2,11 @@ export function api(path, options = {}) {
   return fetch(path, options).then(async (res) => {
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      throw new Error(body.error || res.statusText);
+      const err = new Error(body.error || res.statusText);
+      if (body.line) err.line = body.line;
+      if (body.column) err.column = body.column;
+      if (body.detail) err.detail = body.detail;
+      throw err;
     }
     const type = res.headers.get("content-type") || "";
     if (type.includes("application/json")) {
@@ -20,8 +24,12 @@ export async function streamNDJSON(path, body, onEvent) {
   });
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || res.statusText);
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(body.error || res.statusText);
+    if (body.line) err.line = body.line;
+    if (body.column) err.column = body.column;
+    if (body.detail) err.detail = body.detail;
+    throw err;
   }
 
   const reader = res.body.getReader();

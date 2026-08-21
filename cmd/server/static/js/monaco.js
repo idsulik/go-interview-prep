@@ -33,6 +33,34 @@ export function syncMonacoTheme() {
   monaco.editor.setTheme(theme === "light" ? "vs" : "vs-dark");
 }
 
+const MARKER_OWNER = "goprep-gofmt";
+
+export function clearEditorMarkers() {
+  if (typeof monaco === "undefined" || !window.__goprepEditor) return;
+  monaco.editor.setModelMarkers(window.__goprepEditor.getModel(), MARKER_OWNER, []);
+}
+
+export function highlightEditorError(line, column, message) {
+  const editor = window.__goprepEditor;
+  if (typeof monaco === "undefined" || !editor || !line) return;
+
+  const model = editor.getModel();
+  const col = column || 1;
+  monaco.editor.setModelMarkers(model, MARKER_OWNER, [
+    {
+      startLineNumber: line,
+      startColumn: col,
+      endLineNumber: line,
+      endColumn: model.getLineMaxColumn(line),
+      message: message || "syntax error",
+      severity: monaco.MarkerSeverity.Error,
+    },
+  ]);
+  editor.revealLineInCenter(line);
+  editor.setPosition({ lineNumber: line, column: col });
+  editor.focus();
+}
+
 export function initMonaco(onReady) {
   const localPath = "/vendor/monaco/min/vs";
   const cdnPath = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs";

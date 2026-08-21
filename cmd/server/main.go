@@ -290,7 +290,7 @@ func (s *server) putTask(w http.ResponseWriter, r *http.Request, topic string, n
 
 	filename := filepath.Base(task.File)
 	if err := s.ws.WriteFile(topic, filename, []byte(req.Content)); err != nil {
-		writeError(w, http.StatusBadRequest, err)
+		writeAPIError(w, http.StatusBadRequest, err)
 		return
 	}
 
@@ -500,9 +500,22 @@ func writeJSON(w http.ResponseWriter, v any) {
 }
 
 func writeError(w http.ResponseWriter, code int, err error) {
+	writeAPIError(w, code, err)
+}
+
+func writeAPIError(w http.ResponseWriter, code int, err error) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+	payload := map[string]any{"error": err.Error()}
+	var ge *workspace.GofmtError
+	if errors.As(err, &ge) && ge.Line > 0 {
+		payload["line"] = ge.Line
+		payload["column"] = ge.Column
+		if ge.Detail != "" {
+			payload["detail"] = ge.Detail
+		}
+	}
+	_ = json.NewEncoder(w).Encode(payload)
 }
 
 func methodNotAllowed(w http.ResponseWriter) {

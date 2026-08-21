@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -196,6 +197,16 @@ func TestWriteFileReportsGofmtSyntaxError(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "exercises/slices/01_sample.go") {
 		t.Fatalf("unexpected error: %v", err)
+	}
+	var ge *GofmtError
+	if !errors.As(err, &ge) {
+		t.Fatalf("expected *GofmtError, got %T", err)
+	}
+	if ge.Line != 4 || ge.Column != 9 {
+		t.Fatalf("location = %d:%d, want 4:9", ge.Line, ge.Column)
+	}
+	if ge.Detail == "" {
+		t.Fatal("expected non-empty detail")
 	}
 }
 

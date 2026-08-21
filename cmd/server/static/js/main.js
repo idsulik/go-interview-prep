@@ -6,7 +6,7 @@ import {
   setOutputMode,
   appendOutputLive,
 } from "./output.js";
-import { initMonaco, initTheme, syncMonacoTheme } from "./monaco.js";
+import { initMonaco, initTheme, syncMonacoTheme, clearEditorMarkers, highlightEditorError } from "./monaco.js";
 import {
   parseRoute,
   navigateToTask,
@@ -53,6 +53,9 @@ function showError(err) {
   state.output.message = { kind: "error", text: err.message };
   state.output.raw += `ERROR: ${err.message}\n`;
   renderOutput(els);
+  if (err.line) {
+    highlightEditorError(err.line, err.column, err.detail);
+  }
 }
 
 async function loadProgress() {
@@ -100,6 +103,7 @@ async function openTask(topic, number, { pushRoute = true, replaceRoute = false 
     renderTaskHeader(els, task);
 
     if (state.editor) {
+      clearEditorMarkers();
       state.editor.setValue(task.content);
       state.savedContent = task.content;
       syncMonacoTheme();
@@ -144,6 +148,7 @@ async function persistTask({ quiet = false } = {}) {
         await withSectionLoading("task", "Saving…", put);
       }
       markTaskSaved(els);
+      clearEditorMarkers();
       if (!quiet) {
         setStatus(els, "Saved", "ok");
         resetOutput();
@@ -381,6 +386,7 @@ async function boot() {
   initMonaco((editor) => {
     state.editor = editor;
     editor.onDidChangeModelContent(() => {
+      clearEditorMarkers();
       scheduleAutosave();
     });
     editor.onDidBlurEditorText(() => {
