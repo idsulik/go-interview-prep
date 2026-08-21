@@ -141,19 +141,30 @@ async function persistTask({ quiet = false } = {}) {
 
   saveInFlight = (async () => {
     try {
-      if (quiet) {
-        await put();
-      } else {
-        setStatus(els, "Saving…", "busy");
-        await withSectionLoading("task", "Saving…", put);
-      }
+      const res = quiet
+        ? await put()
+        : await (async () => {
+            setStatus(els, "Saving…", "busy");
+            return withSectionLoading("task", "Saving…", put);
+          })();
       markTaskSaved(els);
-      clearEditorMarkers();
+      if (res && res.line) {
+        highlightEditorError(res.line, res.column, res.detail);
+      } else {
+        clearEditorMarkers();
+      }
       if (!quiet) {
-        setStatus(els, "Saved", "ok");
-        resetOutput();
-        state.output.message = { kind: "ok", text: "Saved." };
-        renderOutput(els);
+        if (res && res.gofmt) {
+          setStatus(els, res.detail || "Saved with syntax error", "error");
+          resetOutput();
+          state.output.message = { kind: "error", text: res.gofmt };
+          renderOutput(els);
+        } else {
+          setStatus(els, "Saved", "ok");
+          resetOutput();
+          state.output.message = { kind: "ok", text: "Saved." };
+          renderOutput(els);
+        }
       }
     } catch (err) {
       setSaveIndicator(els, "error");

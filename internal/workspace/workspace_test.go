@@ -191,7 +191,8 @@ func TestWriteFileReportsGofmtSyntaxError(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err = ws.WriteFile("slices", "01_sample.go", []byte("package slices\n\nfunc RemoveAt(s []int, i int) []int {\n\treturn\n"))
+	invalid := []byte("package slices\n\nfunc RemoveAt(s []int, i int) []int {\n\treturn\n")
+	err = ws.WriteFile("slices", "01_sample.go", invalid)
 	if err == nil {
 		t.Fatal("expected gofmt error for invalid syntax")
 	}
@@ -207,6 +208,13 @@ func TestWriteFileReportsGofmtSyntaxError(t *testing.T) {
 	}
 	if ge.Detail == "" {
 		t.Fatal("expected non-empty detail")
+	}
+	got, err := ws.ReadFile("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(invalid) {
+		t.Fatalf("invalid syntax was not saved:\ngot  %q\nwant %q", got, invalid)
 	}
 }
 

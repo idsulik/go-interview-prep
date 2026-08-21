@@ -109,17 +109,22 @@ func (w *Workspace) ReadFile(topic, filename string) ([]byte, error) {
 	return os.ReadFile(path)
 }
 
-// WriteFile writes exercises/<topic>/<filename> after gofmt.
+// WriteFile writes exercises/<topic>/<filename>. Valid Go is gofmt'd first;
+// invalid syntax is still saved so incomplete edits are not lost. A *GofmtError
+// is returned after a successful write when formatting failed.
 func (w *Workspace) WriteFile(topic, filename string, content []byte) error {
 	path, err := w.taskFilePath(topic, filename)
 	if err != nil {
 		return err
 	}
-	formatted, err := gofmt(content, filepath.Join(exercisesDir, topic, filename))
-	if err != nil {
+	toWrite, fmtErr := gofmt(content, filepath.Join(exercisesDir, topic, filename))
+	if fmtErr != nil {
+		toWrite = content
+	}
+	if err := os.WriteFile(path, toWrite, 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(path, formatted, 0o644)
+	return fmtErr
 }
 
 // ResetFile restores exercises/<topic>/<filename> from the repository stub.
