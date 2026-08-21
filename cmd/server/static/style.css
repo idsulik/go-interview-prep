@@ -698,20 +698,27 @@ input:focus {
 
 .task-list .task-group-header {
   padding: 0.75rem 0.65rem 0;
-  cursor: default;
+  cursor: pointer;
   border-bottom: none;
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--bg-elevated);
+  outline: none;
 }
 
 .task-list .task-group-header:hover {
   background: var(--bg-elevated);
 }
 
+.task-list .task-group-header:focus-visible .task-group-title {
+  color: var(--accent);
+}
+
 .task-group-title {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -719,6 +726,28 @@ input:focus {
   color: var(--muted);
   padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+
+.task-group-chevron {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+  margin-bottom: 0.1rem;
+}
+
+.task-list .task-group-header[aria-expanded="false"] .task-group-chevron {
+  transform: rotate(-45deg);
+  margin-bottom: 0;
+}
+
+.task-list li.group-collapsed {
+  display: none;
 }
 
 .task-list li.active {

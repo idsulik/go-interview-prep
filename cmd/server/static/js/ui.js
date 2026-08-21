@@ -214,6 +214,48 @@ export function populateTopicFilter(els) {
   }
 }
 
+const COLLAPSED_TOPICS_KEY = "goprep-collapsed-topics";
+
+function loadCollapsedTopics() {
+  try {
+    const raw = localStorage.getItem(COLLAPSED_TOPICS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveCollapsedTopics(topics) {
+  localStorage.setItem(COLLAPSED_TOPICS_KEY, JSON.stringify([...topics]));
+}
+
+function isTopicCollapsed(topic) {
+  if (state.current && state.current.topic === topic) return false;
+  return loadCollapsedTopics().has(topic);
+}
+
+function toggleTopicCollapsed(topic) {
+  const collapsed = loadCollapsedTopics();
+  if (collapsed.has(topic)) collapsed.delete(topic);
+  else collapsed.add(topic);
+  saveCollapsedTopics(collapsed);
+}
+
+function groupTasksByTopic(tasks) {
+  const groups = [];
+  let current = null;
+  for (const task of tasks) {
+    if (!current || current.topic !== task.topic) {
+      current = { topic: task.topic, tasks: [] };
+      groups.push(current);
+    }
+    current.tasks.push(task);
+  }
+  return groups;
+}
+
 export function renderTaskList(els) {
   const tasks = getFilteredTasks();
   els.taskList.innerHTML = "";
@@ -225,46 +267,67 @@ export function renderTaskList(els) {
     return;
   }
 
-  let lastTopic = null;
-  tasks.forEach((task) => {
-    if (task.topic !== lastTopic) {
-      lastTopic = task.topic;
-      const header = document.createElement("li");
-      header.className = "task-group-header";
-      header.setAttribute("aria-hidden", "true");
-      const title = document.createElement("span");
-      title.className = "task-group-title";
-      title.textContent = task.topic;
-      header.append(title);
-      els.taskList.appendChild(header);
-    }
+  for (const group of groupTasksByTopic(tasks)) {
+    const collapsed = isTopicCollapsed(group.topic);
+    const header = document.createElement("li");
+    header.className = "task-group-header";
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    header.setAttribute("aria-label", `${group.topic} tasks`);
 
-    const li = document.createElement("li");
-    if (state.current && state.current.topic === task.topic && state.current.number === task.number) {
-      li.classList.add("active");
-    }
+    const title = document.createElement("span");
+    title.className = "task-group-title";
+    const chevron = document.createElement("span");
+    chevron.className = "task-group-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = group.topic;
+    title.append(chevron, label);
+    header.append(title);
 
-    const line = document.createElement("div");
-    line.className = "task-line";
-    const title = document.createElement("strong");
-    title.textContent = `${String(task.number).padStart(2, "0")} ${task.name}`;
-    const dot = document.createElement("span");
-    dot.className = `status-dot ${task.status}`;
-    line.append(title, dot);
-
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    meta.append(
-      badge(task.level, task.level),
-      document.createTextNode(` · ${task.type} · ${formatStatus(task.status)}`)
-    );
-
-    li.append(line, meta);
-    li.addEventListener("click", () => {
-      window.dispatchEvent(new CustomEvent("goprep:open-task", { detail: { topic: task.topic, number: task.number } }));
+    const toggle = () => {
+      toggleTopicCollapsed(group.topic);
+      renderTaskList(els);
+    };
+    header.addEventListener("click", toggle);
+    header.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
     });
-    els.taskList.appendChild(li);
-  });
+    els.taskList.appendChild(header);
+
+    for (const task of group.tasks) {
+      const li = document.createElement("li");
+      if (collapsed) li.classList.add("group-collapsed");
+      if (state.current && state.current.topic === task.topic && state.current.number === task.number) {
+        li.classList.add("active");
+      }
+
+      const line = document.createElement("div");
+      line.className = "task-line";
+      const taskTitle = document.createElement("strong");
+      taskTitle.textContent = `${String(task.number).padStart(2, "0")} ${task.name}`;
+      const dot = document.createElement("span");
+      dot.className = `status-dot ${task.status}`;
+      line.append(taskTitle, dot);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.append(
+        badge(task.level, task.level),
+        document.createTextNode(` · ${task.type} · ${formatStatus(task.status)}`)
+      );
+
+      li.append(line, meta);
+      li.addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("goprep:open-task", { detail: { topic: task.topic, number: task.number } }));
+      });
+      els.taskList.appendChild(li);
+    }
+  }
 
   updateNavButtons(els);
 }
