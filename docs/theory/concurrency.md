@@ -47,6 +47,20 @@ With multiple senders, use a separate `done` channel or a `sync.WaitGroup` plus 
 closer goroutine.
 </details>
 
+### How do you wake many goroutines at once?
+
+<details>
+<summary>Answer</summary>
+
+Close a channel. Every receive on a closed channel completes immediately, so one
+`close` releases every waiter. A send wakes only one receiver; that is why
+Kickoff hangs for `n > 1` when the start signal is a send.
+
+Closing twice panics (`close of closed channel`), so the closer fires once. This
+use of close is a broadcast, not "no more values are coming" - same mechanism,
+different intent.
+</details>
+
 ### What happens on a nil channel?
 
 <details>
@@ -95,6 +109,30 @@ Do not write `len(ch) < cap(ch)` instead. An unbuffered channel has `len` 0 and
 `cap` 0 even when a receiver is already waiting, so that check drops a send that
 would have succeeded. The idiom is used for metrics, rate limiting, and any
 "drop if busy" path that must not stall the caller.
+</details>
+
+### How do you receive from a channel with a timeout?
+
+<details>
+<summary>Answer</summary>
+
+`select` with the receive in one case and a timer in the other:
+
+```go
+select {
+case v := <-ch:
+    return v, true
+case <-time.After(d):
+    return 0, false
+}
+```
+
+`default` is the wrong tool: it never waits, so it is a non-blocking receive,
+not a timeout. `time.After` is fine when you return either way; in a loop, use
+`time.NewTimer` and `Stop` the loser so timers do not accumulate.
+
+If both the value and the timer are ready, `select` picks at random - a zero
+timeout is not "prefer the value".
 </details>
 
 ### What is a goroutine leak, and how do you find one?

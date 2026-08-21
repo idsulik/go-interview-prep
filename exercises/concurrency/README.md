@@ -1,9 +1,9 @@
 # concurrency
 
 Goroutines and channels: buffered versus unbuffered, who closes a channel and
-when, `select`, nil channels, cancellation with `context.Context`, non-blocking
-send, and the two failure modes that matter in production - leaking a goroutine
-and blocking forever.
+when, `select`, nil channels, timeout receive, close as broadcast, cancellation
+with `context.Context`, non-blocking send, and the two failure modes that matter
+in production - leaking a goroutine and blocking forever.
 
 ```console
 make test TOPIC=concurrency
@@ -29,6 +29,10 @@ Theory: [../../docs/theory/concurrency.md](../../docs/theory/concurrency.md)
 | 10 | `ContextWorker` | medium | implement |
 | 11 | `FetchWithTimeout` | easy | fix |
 | 12 | `TrySend` | easy | implement |
+| 13 | `RecvWithTimeout` | easy | implement |
+| 14 | `MergeTwo` | medium | implement |
+| 15 | `Kickoff` | medium | fix |
+| 16 | a disabled select case | medium | predict |
 
 ## Hints
 
@@ -128,4 +132,34 @@ that is the path that happens all the time.
 `select { case ch <- v: return true; default: return false }`. `len(ch) < cap(ch)`
 looks equivalent and is not: an unbuffered channel has length 0 and capacity 0
 even when a receiver is already waiting.
+</details>
+
+<details>
+<summary>13 RecvWithTimeout</summary>
+
+`select` with the receive in one case and a timer in the other. `default` is
+the wrong tool: it never waits, so a value that arrives a moment later is lost.
+</details>
+
+<details>
+<summary>14 MergeTwo</summary>
+
+One goroutine, one `select` on both inputs. When a receive returns `ok == false`,
+set that channel variable to nil so its case is no longer ready. A nil input
+starts that way and is already done; `range` over it would block forever.
+</details>
+
+<details>
+<summary>15 Kickoff</summary>
+
+How many receives can complete on that start channel? What unblocks every
+receiver at once?
+</details>
+
+<details>
+<summary>16 a disabled select case</summary>
+
+A closed channel is always ready: first the leftover value, then zero/`false`.
+A nil channel is never ready, so after `a = nil` only `b` and `default` remain.
+`default` runs only when nobody else is ready.
 </details>
