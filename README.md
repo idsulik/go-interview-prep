@@ -143,7 +143,7 @@ status.
 
 ## Topics
 
-Six topics are complete. The rest are planned, and
+Seven topics are complete. The rest are planned, and
 [docs/adding-a-task.md](docs/adding-a-task.md) is the template for filling them
 in - contributions welcome.
 
@@ -154,7 +154,7 @@ in - contributions welcome.
 | 03 | [`strings`](exercises/strings) | ready | bytes vs runes, UTF-8, `strings.Builder`, immutability |
 | 04 | `structs` | planned | value semantics, comparability, embedding, tags, size and padding |
 | 05 | [`interfaces`](exercises/interfaces) | ready | nil interface vs nil pointer, method sets, receivers, type switch |
-| 06 | `errors` | planned | sentinels, `%w`, `errors.Is`/`As`, custom types, panic/recover, defer order |
+| 06 | [`errors`](exercises/errors) | ready | sentinels, `%w`, `errors.Is`/`As`, custom types, panic/recover, defer order |
 | 07 | `closures` | planned | loop variable capture, defer argument evaluation, named returns |
 | 08 | `generics` | planned | type parameters, constraints, generic containers |
 | 09 | [`concurrency`](exercises/concurrency) | ready | goroutines, channels, close, select, context, non-blocking send, leaks and deadlocks |
@@ -167,7 +167,7 @@ in - contributions welcome.
 
 A suggested order: `slices` and `maps` first, since they come up in every
 interview regardless of level, then `strings`, then `interfaces`, then
-`concurrency`, then `syncprim`.
+`errors`, then `concurrency`, then `syncprim`.
 
 ## Repository layout
 
