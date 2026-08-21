@@ -8,6 +8,7 @@ export function processOutputEvent(event) {
 
   if (action === "done") {
     out.done = true;
+    finalizeIncompleteTests(out);
     appendRaw("\n--- done ---\n");
     return;
   }
@@ -29,6 +30,13 @@ export function processOutputEvent(event) {
     else if (action === "fail") out.packageStatus = "fail";
     if (text && (action === "output" || action === "fail")) {
       out.packageOutput += text;
+      if (looksLikeCrash(text)) {
+        const target = deepestRunningTest(out);
+        if (target) {
+          target.output += text;
+          markTestFailed(out, target);
+        }
+      }
     }
     return;
   }
@@ -47,15 +55,56 @@ export function processOutputEvent(event) {
     out.counts.pass += 1;
     out.totalElapsed += entry.elapsed;
   } else if (action === "fail") {
-    entry.status = "fail";
-    entry.elapsed = event.Elapsed || entry.elapsed;
-    out.counts.fail += 1;
-    out.totalElapsed += entry.elapsed;
+    markTestFailed(out, entry, event.Elapsed);
   } else if (action === "skip") {
     entry.status = "skip";
     entry.elapsed = event.Elapsed || entry.elapsed;
     out.counts.skip += 1;
     out.totalElapsed += entry.elapsed;
+  } else if (looksLikeCrash(text)) {
+    markTestFailed(out, entry);
+  }
+}
+
+function looksLikeCrash(text) {
+  return /^\s*panic: /m.test(text) || /^\s*fatal error: /m.test(text);
+}
+
+function deepestRunningTest(out) {
+  let best = null;
+  for (const entry of out.tests.values()) {
+    if (entry.status !== "running") continue;
+    if (!best || entry.name.length > best.name.length) best = entry;
+  }
+  return best;
+}
+
+function markTestFailed(out, entry, elapsed) {
+  if (elapsed) entry.elapsed = elapsed;
+  if (entry.status === "fail") return;
+  if (entry.status === "pass") {
+    out.counts.pass = Math.max(0, out.counts.pass - 1);
+  } else if (entry.status === "skip") {
+    out.counts.skip = Math.max(0, out.counts.skip - 1);
+  }
+  entry.status = "fail";
+  out.counts.fail += 1;
+  if (entry.elapsed) out.totalElapsed += entry.elapsed;
+}
+
+function hasChildTest(out, name) {
+  const prefix = name + "/";
+  for (const other of out.tests.keys()) {
+    if (other.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
+function finalizeIncompleteTests(out) {
+  for (const entry of out.tests.values()) {
+    if (entry.status !== "running") continue;
+    if (hasChildTest(out, entry.name)) continue;
+    markTestFailed(out, entry);
   }
 }
 
@@ -71,11 +120,19 @@ function friendlyFailureLines(output) {
     .map((line) => line.replace(/^\t+/, ""));
 }
 
+function isPackageResultLine(line) {
+  return line === "PASS" || line === "FAIL" || /^ok\s+\S+/.test(line) || /^FAIL\s+\S+/.test(line);
+}
+
 function shouldShowPackageOutput(out) {
   const text = out.packageOutput.trim();
   if (!text) return false;
-  if (out.packageStatus === "fail" || out.counts.fail > 0) return true;
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const testsHaveCrash = [...out.tests.values()].some((t) => looksLikeCrash(t.output));
+  if (testsHaveCrash || (out.counts.fail > 0 && lines.every(isPackageResultLine))) {
+    return false;
+  }
+  if (out.packageStatus === "fail" || out.counts.fail > 0) return true;
   return !lines.every((line) => line === "PASS" || /^ok\s+\S+/.test(line));
 }
 
@@ -107,7 +164,9 @@ export function renderFriendlyOutput(els) {
   }
 
   const tests = [...out.tests.values()].sort((a, b) => a.name.localeCompare(b.name));
-  const failed = tests.filter((t) => t.status === "fail");
+  const failed = tests.filter(
+    (t) => t.status === "fail" && !tests.some((c) => c.status === "fail" && c.name.startsWith(t.name + "/"))
+  );
   const passed = tests.filter((t) => t.status === "pass" && !t.name.includes("/"));
   const skipped = tests.filter((t) => t.status === "skip");
 
