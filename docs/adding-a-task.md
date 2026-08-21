@@ -1,6 +1,6 @@
 # Adding a task or a topic
 
-The ready topics (`slices`, `maps`, `strings`, `interfaces`, `errors`, `concurrency`, `syncprim`) are the
+The ready topics (`slices`, `maps`, `strings`, `structs`, `interfaces`, `errors`, `concurrency`, `syncprim`) are the
 template. Everything below is what the tooling and CI already assume, so a task
 that follows it needs no extra wiring.
 

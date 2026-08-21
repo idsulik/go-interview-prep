@@ -144,7 +144,7 @@ status.
 
 ## Topics
 
-Seven topics are complete. The rest are planned, and
+Eight topics are complete. The rest are planned, and
 [docs/adding-a-task.md](docs/adding-a-task.md) is the template for filling them
 in - contributions welcome.
 
@@ -153,7 +153,7 @@ in - contributions welcome.
 | 01 | [`slices`](exercises/slices) | ready | backing array, append and aliasing, copy, capacity growth, in-place algorithms |
 | 02 | [`maps`](exercises/maps) | ready | nil map, comma-ok, iteration order, maps as sets, deterministic output |
 | 03 | [`strings`](exercises/strings) | ready | bytes vs runes, UTF-8, `strings.Builder`, immutability |
-| 04 | `structs` | planned | value semantics, comparability, embedding, tags, size and padding |
+| 04 | [`structs`](exercises/structs) | ready | value semantics, comparability, embedding, tags, size and padding |
 | 05 | [`interfaces`](exercises/interfaces) | ready | nil interface vs nil pointer, method sets, receivers, type switch |
 | 06 | [`errors`](exercises/errors) | ready | sentinels, `%w`, `errors.Is`/`As`, custom types, panic/recover, defer order |
 | 07 | `closures` | planned | loop variable capture, defer argument evaluation, named returns |
@@ -167,8 +167,8 @@ in - contributions welcome.
 | 15 | `stdlib` | planned | `sort`, `encoding/json`, `io.Reader`/`Writer`, `time`, table tests |
 
 A suggested order: `slices` and `maps` first, since they come up in every
-interview regardless of level, then `strings`, then `interfaces`, then
-`errors`, then `concurrency`, then `syncprim`.
+interview regardless of level, then `strings`, then `structs`, then
+`interfaces`, then `errors`, then `concurrency`, then `syncprim`.
 
 ## Repository layout
 
