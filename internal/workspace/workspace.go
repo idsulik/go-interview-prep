@@ -113,13 +113,26 @@ func (w *Workspace) ReadFile(topic, filename string) ([]byte, error) {
 // invalid syntax is still saved so incomplete edits are not lost. A *GofmtError
 // is returned after a successful write when formatting failed.
 func (w *Workspace) WriteFile(topic, filename string, content []byte) error {
+	return w.writeFile(topic, filename, content, true)
+}
+
+// WriteFileRaw writes exercises/<topic>/<filename> without running gofmt.
+func (w *Workspace) WriteFileRaw(topic, filename string, content []byte) error {
+	return w.writeFile(topic, filename, content, false)
+}
+
+func (w *Workspace) writeFile(topic, filename string, content []byte, format bool) error {
 	path, err := w.taskFilePath(topic, filename)
 	if err != nil {
 		return err
 	}
-	toWrite, fmtErr := gofmt(content, filepath.Join(exercisesDir, topic, filename))
-	if fmtErr != nil {
-		toWrite = content
+	toWrite := content
+	var fmtErr error
+	if format {
+		toWrite, fmtErr = gofmt(content, filepath.Join(exercisesDir, topic, filename))
+		if fmtErr != nil {
+			toWrite = content
+		}
 	}
 	if err := os.WriteFile(path, toWrite, 0o644); err != nil {
 		return err

@@ -124,7 +124,7 @@ async function openTask(topic, number, { pushRoute = true, replaceRoute = false 
   setStatus(els, "Ready");
 }
 
-async function persistTask({ quiet = false } = {}) {
+async function persistTask({ quiet = false, format = false } = {}) {
   if (!state.current || !state.editor || !isDirty()) return;
 
   if (saveInFlight) {
@@ -136,7 +136,7 @@ async function persistTask({ quiet = false } = {}) {
     api(`/api/tasks/${state.current.topic}/${state.current.number}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: state.editor.getValue() }),
+      body: JSON.stringify({ content: state.editor.getValue(), format }),
     });
 
   saveInFlight = (async () => {
@@ -148,10 +148,12 @@ async function persistTask({ quiet = false } = {}) {
             return withSectionLoading("task", "Saving…", put);
           })();
       markTaskSaved(els);
-      if (res && res.line) {
-        highlightEditorError(res.line, res.column, res.detail);
-      } else {
-        clearEditorMarkers();
+      if (format) {
+        if (res && res.line) {
+          highlightEditorError(res.line, res.column, res.detail);
+        } else {
+          clearEditorMarkers();
+        }
       }
       if (!quiet) {
         if (res && res.gofmt) {
@@ -205,7 +207,7 @@ async function flushSave() {
 
 async function saveTask() {
   clearTimeout(autosaveTimer);
-  await persistTask({ quiet: true });
+  await persistTask({ quiet: true, format: true });
 }
 
 async function saveIfDirty() {

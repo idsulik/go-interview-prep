@@ -218,6 +218,30 @@ func TestWriteFileReportsGofmtSyntaxError(t *testing.T) {
 	}
 }
 
+func TestWriteFileRawSkipsGofmt(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+
+	ws, err := Open(Config{RepoRoot: repo, DataDir: t.TempDir(), WorkspaceID: "test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	invalid := []byte("package slices\n\nfunc RemoveAt(s []int, i int) []int {\n\treturn\n")
+	if err := ws.WriteFileRaw("slices", "01_sample.go", invalid); err != nil {
+		t.Fatalf("raw write should not run gofmt: %v", err)
+	}
+	got, err := ws.ReadFile("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(invalid) {
+		t.Fatalf("raw write changed content:\ngot  %q\nwant %q", got, invalid)
+	}
+}
+
 func TestOpenBootstrap(t *testing.T) {
 	repo := t.TempDir()
 	if err := writeMinimalRepo(repo); err != nil {

@@ -282,6 +282,7 @@ func (s *server) putTask(w http.ResponseWriter, r *http.Request, topic string, n
 
 	var req struct {
 		Content string `json:"content"`
+		Format  *bool  `json:"format"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		writeError(w, http.StatusBadRequest, err)
@@ -289,7 +290,11 @@ func (s *server) putTask(w http.ResponseWriter, r *http.Request, topic string, n
 	}
 
 	filename := filepath.Base(task.File)
-	if err := s.ws.WriteFile(topic, filename, []byte(req.Content)); err != nil {
+	write := s.ws.WriteFile
+	if req.Format != nil && !*req.Format {
+		write = s.ws.WriteFileRaw
+	}
+	if err := write(topic, filename, []byte(req.Content)); err != nil {
 		var ge *workspace.GofmtError
 		if errors.As(err, &ge) {
 			writeJSON(w, gofmtSaveResponse(ge))
