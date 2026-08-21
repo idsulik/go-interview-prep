@@ -24,6 +24,161 @@ Use two indices and write in place.
 	}
 }
 
+func TestOpenSyncsNewTopic(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+
+	data := t.TempDir()
+	cfg := Config{RepoRoot: repo, DataDir: data, WorkspaceID: "test"}
+
+	ws, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ws.WriteFile("slices", "01_sample.go", []byte("package slices\n\nfunc RemoveAt(s []int, i int) []int { return s }\n")); err != nil {
+		t.Fatal(err)
+	}
+
+	mapsExercise := `package maps
+
+// --- Task 01: WordCount ------------------------------------------------------
+// Level: easy | Type: implement
+func WordCount(words []string) map[string]int { return nil }
+`
+	if err := writeFile(repo, "exercises/maps/01_word_count.go", mapsExercise); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	slices, err := ws.ReadFile("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(slices), "return s") {
+		t.Fatal("edited solution was overwritten during sync")
+	}
+
+	mapsPath := joinPath(data, "workspaces/test/exercises/maps/01_word_count.go")
+	if _, err := os.Stat(mapsPath); err != nil {
+		t.Fatalf("new topic was not synced: %v", err)
+	}
+}
+
+func TestOpenPreservesEditedSolutions(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+
+	data := t.TempDir()
+	cfg := Config{RepoRoot: repo, DataDir: data, WorkspaceID: "test"}
+
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	ws, err := Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ws.WriteFile("slices", "01_sample.go", []byte("package slices\n\nfunc RemoveAt(s []int, i int) []int { return s }\n")); err != nil {
+		t.Fatal(err)
+	}
+
+	updatedStub := `package slices
+
+// --- Task 01: RemoveAt -------------------------------------------------------
+// Level: easy | Type: implement
+func RemoveAt(s []int, i int) []int { return []int{} }
+`
+	if err := writeFile(repo, "exercises/slices/01_sample.go", updatedStub); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	content, err := ws.ReadFile("slices", "01_sample.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(content), "return s") {
+		t.Fatal("edited solution was overwritten when repo stub changed")
+	}
+	if strings.Contains(string(content), "return []int{}") {
+		t.Fatal("sync replaced user solution with newer repo stub")
+	}
+}
+
+func TestOpenUpdatesTests(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeFile(repo, "exercises/slices/01_sample_test.go", "package slices\n\nfunc Test01_RemoveAt(t *testing.T) {}\n"); err != nil {
+		t.Fatal(err)
+	}
+
+	data := t.TempDir()
+	cfg := Config{RepoRoot: repo, DataDir: data, WorkspaceID: "test"}
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := writeFile(repo, "exercises/slices/01_sample_test.go", "package slices\n\nfunc Test01_RemoveAt(t *testing.T) { t.Fatal(\"updated\") }\n"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	testPath := joinPath(data, "workspaces/test/exercises/slices/01_sample_test.go")
+	content, err := os.ReadFile(testPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(content), "updated") {
+		t.Fatal("test file was not updated from repo during sync")
+	}
+}
+
+func TestOpenPreservesProgressCache(t *testing.T) {
+	repo := t.TempDir()
+	if err := writeMinimalRepo(repo); err != nil {
+		t.Fatal(err)
+	}
+
+	data := t.TempDir()
+	cfg := Config{RepoRoot: repo, DataDir: data, WorkspaceID: "test"}
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	progress := `{"updated_at":"2026-08-19T20:09:46Z","results":{"concurrency":{"Test01_Generator":true}}}`
+	progressPath := joinPath(data, "workspaces/test/.progress.json")
+	if err := os.WriteFile(progressPath, []byte(progress), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := Open(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := os.ReadFile(progressPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != progress {
+		t.Fatalf("progress cache changed during sync:\ngot  %q\nwant %q", got, progress)
+	}
+}
+
 func TestOpenBootstrap(t *testing.T) {
 	repo := t.TempDir()
 	if err := writeMinimalRepo(repo); err != nil {

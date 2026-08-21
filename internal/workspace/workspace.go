@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -73,20 +74,24 @@ func Open(cfg Config) (*Workspace, error) {
 }
 
 func (w *Workspace) ensureBootstrap() error {
-	marker := filepath.Join(w.Root, ".bootstrapped")
-	if _, err := os.Stat(marker); err == nil {
-		return nil
-	}
-
-	for _, rel := range []string{goModFile, exercisesDir, internalDir} {
-		if err := copyTree(
+	for _, rel := range []string{goModFile, internalDir} {
+		if err := syncTree(
 			filepath.Join(w.RepoRoot, rel),
 			filepath.Join(w.Root, rel),
+			func(string) syncPolicy { return alwaysOverwrite },
 		); err != nil {
-			return fmt.Errorf("bootstrap %s: %w", rel, err)
+			return fmt.Errorf("sync %s: %w", rel, err)
 		}
 	}
 
+	if err := syncExercises(
+		filepath.Join(w.RepoRoot, exercisesDir),
+		filepath.Join(w.Root, exercisesDir),
+	); err != nil {
+		return fmt.Errorf("sync %s: %w", exercisesDir, err)
+	}
+
+	marker := filepath.Join(w.Root, ".bootstrapped")
 	return os.WriteFile(marker, []byte("ok\n"), 0o644)
 }
 
@@ -211,7 +216,41 @@ func RepoRoot() (string, error) {
 	}
 }
 
-func copyTree(src, dst string) error {
+var taskFileRe = regexp.MustCompile(`^\d{2}_[^/]+\.go$`)
+
+type syncPolicy int
+
+const (
+	alwaysOverwrite syncPolicy = iota
+	copyIfMissing
+)
+
+func syncExercises(src, dst string) error {
+	return syncTree(src, dst, func(rel string) syncPolicy {
+		if isUserSolution(rel) {
+			return copyIfMissing
+		}
+		return alwaysOverwrite
+	})
+}
+
+func isUserSolution(rel string) bool {
+	base := filepath.Base(rel)
+	if base == "doc.go" || strings.HasSuffix(base, "_test.go") {
+		return false
+	}
+	return taskFileRe.MatchString(base)
+}
+
+func syncTree(src, dst string, policy func(rel string) syncPolicy) error {
+	info, err := os.Stat(src)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return copyFile(src, dst)
+	}
+
 	return filepath.WalkDir(src, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -224,7 +263,18 @@ func copyTree(src, dst string) error {
 		if d.IsDir() {
 			return os.MkdirAll(target, 0o755)
 		}
-		return copyFile(path, target)
+
+		switch policy(rel) {
+		case alwaysOverwrite:
+			return copyFile(path, target)
+		case copyIfMissing:
+			if _, err := os.Stat(target); err == nil {
+				return nil
+			}
+			return copyFile(path, target)
+		default:
+			return fmt.Errorf("unknown sync policy for %s", rel)
+		}
 	})
 }
 

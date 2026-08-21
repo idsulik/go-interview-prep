@@ -113,8 +113,9 @@ make docker-down
 ```
 
 The server copies `exercises/` into a local workspace (`.goprep-data/` by default,
-or `/data` in Docker) so your edits persist across restarts. Progress is computed
-by running tests, same as `make progress`.
+or `/data` in Docker) and syncs new topics and test files from the repository on
+each start, while keeping your solutions and progress cache across restarts.
+Progress is computed by running tests, same as `make progress`.
 
 You can always fall back to plain Go:
 
