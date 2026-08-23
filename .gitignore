@@ -6,6 +6,9 @@ coverage.*
 # Local web UI workspace data
 .goprep-data/
 
+# Local copy used when running verify by hand
+.verify-work/
+
 # Monaco editor vendor bundle (run make fetch-monaco)
 cmd/server/static/vendor/monaco/
 

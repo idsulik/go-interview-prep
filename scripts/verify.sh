@@ -14,6 +14,12 @@ trap 'rm -rf "$work"' EXIT
 tar -C "$repo_root" \
 	--exclude='./.git' \
 	--exclude='./.github' \
+	--exclude='./.verify-work' \
+	--exclude='./.goprep-data' \
+	--exclude='./.vscode' \
+	--exclude='./.idea' \
+	--exclude='./.cursorignore' \
+	--exclude='./.tmp-verify' \
 	-cf - . | tar -C "$work" -xf -
 
 missing=0

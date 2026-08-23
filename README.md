@@ -144,7 +144,7 @@ status.
 
 ## Topics
 
-Eleven topics are complete. The rest are planned, and
+Twelve topics are complete. The rest are planned, and
 [docs/adding-a-task.md](docs/adding-a-task.md) is the template for filling them
 in - contributions welcome.
 
@@ -161,15 +161,15 @@ in - contributions welcome.
 | 09 | [`concurrency`](exercises/concurrency) | ready | goroutines, channels, close, select, timeout receive, context, non-blocking send, leaks and deadlocks |
 | 10 | [`contextpkg`](exercises/contextpkg) | ready | cancellation, timeouts, parent/child trees, `WithValue` and its limits |
 | 11 | [`syncprim`](exercises/syncprim) | ready | `Mutex`, `RWMutex`, `atomic`, `Once`, data races, copied locks |
-| 12 | `patterns` | planned | worker pool, fan-in/fan-out, pipeline, semaphore, rate limiter, or-done |
-| 13 | `runtime` | planned | stack vs heap, escape analysis, GC, `GOMAXPROCS`, happens-before |
-| 14 | `algorithms` | planned | two pointers, sliding window, binary search, LRU, stack/queue |
-| 15 | `stdlib` | planned | `sort`, `encoding/json`, `io.Reader`/`Writer`, `time`, table tests |
+| 12 | [`stdlib`](exercises/stdlib) | ready | `sort`, `encoding/json`, `io.Reader`/`Writer`, `time`, table tests |
+| 13 | `patterns` | planned | worker pool, fan-in/fan-out, pipeline, semaphore, rate limiter, or-done |
+| 14 | `runtime` | planned | stack vs heap, escape analysis, GC, `GOMAXPROCS`, happens-before |
+| 15 | `algorithms` | planned | two pointers, sliding window, binary search, LRU, stack/queue |
 
 A suggested order: `slices` and `maps` first, since they come up in every
 interview regardless of level, then `strings`, then `structs`, then
 `interfaces`, then `errors`, then `closures`, then `generics`, then `concurrency`,
-then `contextpkg`, then `syncprim`.
+then `contextpkg`, then `syncprim`, then `stdlib`.
 
 ## Repository layout
 
